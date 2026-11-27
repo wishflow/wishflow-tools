@@ -81,7 +81,7 @@ function expectedWaveShapes() {
   }));
 }
 
-const emptyUnlockSnapshot = Object.freeze({ grandpa: false, sniper: false, pyromaniac: false, salesman: false });
+const emptyUnlockSnapshot = Object.freeze({ salesman: false });
 
 function createRulesScenario(
   id: string,

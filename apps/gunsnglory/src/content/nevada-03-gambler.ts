@@ -3,7 +3,7 @@ import { createActiveFortKaboomUnit } from './fort-kaboom-unit-designs';
 import { nevada03LevelParameters } from './nevada-03-campaign-rules';
 import { createActiveGunslinger, createActiveMexicanUnit, createSleepingPyromaniac, createSleepingSalesman } from './new-mexico-unit-entities';
 import { nevada03UnitUnlocked } from './nevada-03-units';
-import type { MississippiUnitUnlockSnapshot } from './mississippi-unit-unlocks';
+import type { Nevada03ContentSnapshot } from './nevada-03-content-version';
 
 export const nevada03GamblerPrizeTypes = Object.freeze([1, 2, 3, 4, 5, 6, 35, 36] as const satisfies readonly GamblerUnitType[]);
 const TEMPLATE_CELL = Object.freeze({ x: 0, y: 0 });
@@ -23,7 +23,7 @@ function createGamblerPrizeTemplate(unitType: GamblerUnitType): ScenarioUnit {
 
 /** Builds the level-43 Gambler prize table from the replayed progression snapshot. */
 export function createNevada03GamblerDefinition(
-  unlocks: MississippiUnitUnlockSnapshot,
+  unlocks: Nevada03ContentSnapshot,
 ): GamblerScenarioDefinition {
   const unlockedPrizeUnitTypes = nevada03GamblerPrizeTypes.filter((unitType) => (
     nevada03UnitUnlocked(unitType, unlocks)

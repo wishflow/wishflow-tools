@@ -112,7 +112,7 @@ const decorationAssetByCode: Readonly<Record<number, string>> = {
 };
 
 function createRenoScenario(id: string, units: readonly ScenarioUnit[] = createNevada03MapUnitsFromSnapshot({
-  grandpa: false, sniper: false, pyromaniac: false, salesman: false,
+  salesman: false,
 })): ScenarioContent {
   return {
     id,
@@ -129,7 +129,7 @@ function createRenoScenario(id: string, units: readonly ScenarioUnit[] = createN
 async function moveProbe(start: { x: number; y: number }, target: { x: number; y: number }) {
   const player = createActiveGunslinger(start, 43_001);
   const baseUnits = createNevada03MapUnitsFromSnapshot({
-    grandpa: false, sniper: false, pyromaniac: false, salesman: false,
+    salesman: false,
   });
   const sleeper = baseUnits.find(({ id }) => id === 'pyromaniac-hire-03');
   assert.ok(sleeper);
@@ -304,10 +304,10 @@ test('Reno scenery, conditional Casino, source assets, and collision footprints 
 
 test('Reno new-game hires, Gambler, active Pyromaniac, Dynamite and player pool use their original roles', () => {
   const withoutSalesman = createNevada03MapUnitsFromSnapshot({
-    grandpa: false, sniper: false, pyromaniac: false, salesman: false,
+    salesman: false,
   });
   const withSalesman = createNevada03MapUnitsFromSnapshot({
-    grandpa: false, sniper: false, pyromaniac: false, salesman: true,
+    salesman: true,
   });
   const markerType = new Map<number, string>([
     [96, 'gunslinger'], [97, 'mexican'], [98, 'cannon'], [99, 'indian'], [100, 'sniper'],
