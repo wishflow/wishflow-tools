@@ -60,10 +60,11 @@
 
 **已关闭：地图原始材料与绘制数据。** `td_map_46.tdm` 已复制到 public 与 test fixture，`nevada-03.json` 由现有 Java Random 渲染参考生成；菜单预览图原已存在且与 APK 字节一致。`tests/reno-map-data.test.ts` 覆盖 770 字节资源、32×24/768 格、全背景/道路命令、反解 collision-code 和预览 PNG 尺寸；2 项定向测试及 TypeScript 检查通过。
 
-1. **路线、静态物件和起始单位。**接入 Reno 场景、路线、装饰、建筑、碰撞、睡眠/活动单位、Saloon/Fort 玩家出生点和 Wave 1 池动作。增加独立 TDM trace 与生产路线比对，检查 18 条路径的每条中间格都落在 APK 路线/桥面编码上；检查 130/131 的新局、读档和解锁快照；确认未创建不存在的 Tipi。验收：对象数量/坐标、单位类型/活动状态、碰撞区域和 pool 类型逐项与 TDM/Smali 一致；地图场景可以由真实 GameSession 创建。
-2. **规则、奖励箱、六波、Gambler。**新增 Level43 参数、难度 HP 系数、奖励箱配置、精彩击杀阈值、六波与全部 16 个 request rows；将 Gambler 单位绑定 89 秒 cooldown 与本关可用 prize 类型/模板。新增逐字段 fixture-independent 数据断言及短会话轨迹，至少验证一条普通请求、Boss 槽、敌人 route 映射、升级上限、初始资源和 Gambler 交互状态。验收：模型槽位与 APK `Wave.setContentForSpawnPoint` 一一对应，游戏模拟读取到的开局/规则字段与参数表一致，不以 UI mock 代替规则测试。
-3. **文案、头像/音乐及正式目录。**接入 Reno 中英文标题、简介、六条逐波对白、原版 portrait 和 Nevada 音乐；注册 Level 43 正式 stage、Level 42 前置解锁、Free Play 入口、菜单缩略图、battle/replay factory 与录制单位解锁快照。验收：未完成 42 时正式关卡不可进入、完成 42 后可进入；Free Play 直接选择 Reno 不写战役完成状态；六波对白/头像顺序正确；页面构造、回放导入/导出均恢复同一内容版本。
-4. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
+**已关闭：路线、静态物件和起始单位。**`nevada-03-routes.ts`、`nevada-03-scene.ts`、`nevada-03-units.ts`、`nevada-03-unit-pool.ts` 和 `nevada-03-dynamite.ts` 已按 map46 TDM 接入；独立路线夹具核对 4 个出生点、77 个转向标记、4 个出口、85 条有向边和 18 条完整路径，中间格均为 raw 32 道路或 raw 80/88 桥面。场景与对象测试核对装饰坐标/素材、碰撞范围、休眠/活动单位、Dynamite 配对，以及 Saloon/Fort 池模板；没有为缺失的 Tipi 创建 Indian 生成模板。真实 `GameSession` 短探针确认可解锁的休眠 Pyromaniac 阻挡我方移动。`tests/reno-map-data.test.ts` 与 `tests/nevada-03-routes-and-entities.test.ts` 共 6 项通过，`pnpm run typecheck` 通过。具体边界见[经验记录](experience-log.md)中“敌军路线与我方移动碰撞必须分开验证”。
+
+1. **规则、奖励箱、六波、Gambler。**新增 Level43 参数、难度 HP 系数、奖励箱配置、精彩击杀阈值、六波与全部 16 个 request rows；将 Gambler 单位绑定 89 秒 cooldown 与本关可用 prize 类型/模板。新增逐字段且不依赖生产 fixture 的数据断言及短会话轨迹，至少验证一条普通请求、Boss 槽、敌人 route 映射、升级上限、初始资源和 Gambler 交互状态。验收：模型槽位与 APK `Wave.setContentForSpawnPoint` 一一对应，游戏模拟读取到的开局/规则字段与参数表一致，不以 UI mock 代替规则测试。
+2. **文案、头像/音乐及正式目录。**接入 Reno 中英文标题、简介、六条逐波对白、原版 portrait 和 Nevada 音乐；注册 Level 43 正式 stage、Level 42 前置解锁、Free Play 入口、菜单缩略图、battle/replay factory 与录制单位解锁快照。验收：未完成 42 时正式关卡不可进入、完成 42 后可进入；Free Play 直接选择 Reno 不写战役完成状态；六波对白/头像顺序正确；页面构造、回放导入/导出均恢复同一内容版本。
+3. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
 
 ### 本批通过门槛
 
