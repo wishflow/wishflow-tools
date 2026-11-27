@@ -15,6 +15,7 @@ import {
   apacheValleyLevelTwoContent,
   billyHillsLevelFiveCampaignContent,
   bombingtonLevelFortyTwoCampaignContent,
+  nevada03LevelFortyThreeCampaignContent,
   cactusvilleLevelEightCampaignContent,
   cowGulchLevelOneContent,
   dakota02LevelThirtyTwoCampaignContent,
@@ -409,6 +410,12 @@ test('binds the full Cow Gulch battle to a distinct official level-one identity'
     title: { en: 'Bombington · Level 42', zh: '炸弹镇 · 第 42 关' },
     globalLevel: 42,
     requiresCompletedScenarioIds: ['campaign-nevada-01'],
+  }, {
+    scenarioId: nevada03LevelFortyThreeCampaignContent.id,
+    contentVersion: nevada03LevelFortyThreeCampaignContent.contentVersion,
+    title: { en: 'Reno · Level 43', zh: '雷诺 · 第 43 关' },
+    globalLevel: 43,
+    requiresCompletedScenarioIds: ['campaign-nevada-02'],
   }]);
 });
 
