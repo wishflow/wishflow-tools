@@ -64,10 +64,11 @@
 
 **已关闭：规则、奖励箱、六波、Gambler。**`nevada-03-campaign-rules.ts`、`nevada-03-campaign-waves.ts` 和 `nevada-03-gambler.ts` 已接入 Level 43 原始参数、难度 HP 系数、奖励箱、确认过的敌人类型提示阈值、6 波/16 条请求及 Gambler 奖励表。参数索引 5 的 `30000` 仅保留原值，不添加未证实的时间行为。独立波次期望、真实 `GameSession` 普通敌人/Boss/Gambler/升级短轨迹与关卡规则测试均通过；包含路线/地图数据的 Reno 定向测试共 12 项通过，`pnpm run typecheck` 通过。
 
-1. **文案、头像与音乐资源包。**新增 Reno 中英文标题/简介、APK 的 `T_CAMPAIGN_43_1..6` 英文对白及项目中译、说话者和头像顺序；复用已存在的 Gambler、Pedro、Pyromaniac、Boss 头像与 Nevada ambient/battle 音轨。验收：逐条匹配 APK string resource、头像引用顺序正确、所有 PNG/Ogg 文件离线存在且格式有效；只读检查音轨，不播放声音，不连接主菜单或正式目录。
-2. **关卡内容工厂与回放身份。**以当前进度生成初始单位解锁快照，建立稳定的 content version 编码/解析；从该快照构造 map46、规则、波次、单位池、Gambler、对白/头像和 Nevada 音乐所需场景数据。验收：规范快照可往返解析，非法或旧版本有确定的拒绝/回退行为；相同回放版本不受导入者当前进度影响；轻量 `GameSession` 可从工厂打开 Reno，不登记正式关卡。
-3. **正式目录、Free Play 与页面/replay 接线。**注册 Level 43 stage 和 Level 42 前置解锁，接入已有 campaign-catalog 行、浏览器场景创建、菜单介绍/地图缩略图、Free Play、战斗对白与音乐路由、回放导入工厂。验收：无 Level 42 完成记录时正式入口锁定、完成后开放；Free Play 三档可直接开局且不写战役进度；正式/Free Play 对应内容正确；replay 往返恢复同一 content version 和单位解锁快照。
-4. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
+**已关闭：文案、头像与音乐资源包。**新增 Reno 中英文标题/简介、APK `T_CAMPAIGN_43_1..6` 英文对白及项目中译、说话者和头像顺序，并复用 Nevada ambient/battle 音轨。REA APK 资源解码证据 `ev_52e0d9edcaa5f1db93f82716b33ca87cc017673fce5ea13a439433afe6995203` 提供原始英文值；四种所需头像和四条 Nevada 音轨均已离线存在。`nevada-03-presentation.test.ts` 的2项定向测试与 `pnpm run typecheck` 通过，未播放声音或接入页面目录。
+
+1. **关卡内容工厂与回放身份。**以当前进度生成初始单位解锁快照，建立稳定的 content version 编码/解析；从该快照构造 map46、规则、波次、单位池、Gambler、对白/头像和 Nevada 音乐所需场景数据。验收：规范快照可往返解析，非法或旧版本有确定的拒绝/回退行为；相同回放版本不受导入者当前进度影响；轻量 `GameSession` 可从工厂打开 Reno，不登记正式关卡。
+2. **正式目录、Free Play 与页面/replay 接线。**注册 Level 43 stage 和 Level 42 前置解锁，接入已有 campaign-catalog 行、浏览器场景创建、菜单介绍/地图缩略图、Free Play、战斗对白与音乐路由、回放导入工厂。验收：无 Level 42 完成记录时正式入口锁定、完成后开放；Free Play 三档可直接开局且不写战役进度；正式/Free Play 对应内容正确；replay 往返恢复同一 content version 和单位解锁快照。
+3. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
 
 ### 本批通过门槛
 
