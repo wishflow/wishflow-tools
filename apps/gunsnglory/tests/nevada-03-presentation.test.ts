@@ -3,8 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { nevada03CampaignCopy } from '../src/content/nevada-03-campaign-copy';
+import { createNevada03CampaignContent } from '../src/content/nevada-03-campaign';
 import { nevada03AmbientMusic, nevada03BattleMusicForWave, nevada03BattleMusicLoops } from '../src/content/nevada-03-music';
 import { nevada03CampaignPortraitAssets, nevada03WaveIntros } from '../src/content/nevada-03-wave-intros';
+import { collectScenarioImageAssetNames } from '../src/content/scenario-image-assets';
 import { gameAssetRelativePath } from '../src/render/game-asset-path';
 
 const appRoot = path.resolve(import.meta.dirname, '..');
@@ -52,5 +54,22 @@ test('Reno dialogue portraits and Nevada music files are bundled for offline use
   for (const track of [nevada03AmbientMusic, ...nevada03BattleMusicLoops]) {
     const bytes = readFileSync(path.join(appRoot, 'public/assets/music', `${track}.ogg`));
     assert.equal(bytes.toString('ascii', 0, 4), 'OggS', `${track} is bundled as Ogg audio`);
+  }
+});
+
+test('Reno scene and portrait images are included in the page startup preload', () => {
+  const scenario = createNevada03CampaignContent([
+    'campaign-oregon-10', 'campaign-dakota-10', 'campaign-nevada-10', 'campaign-alaska-10',
+    'campaign-mississippi-10',
+  ]);
+  const scenarioAssets = collectScenarioImageAssetNames([scenario]);
+  const mainSource = readFileSync(path.join(appRoot, 'src/main.ts'), 'utf8');
+
+  assert.ok(mainSource.includes("createNevada03CampaignContent([...allMississippiUnitUnlocks, 'campaign-mississippi-10', 'campaign-alaska-10'])"),
+    'Reno map, decoration, pool and Salesman-unlock images are in the shared startup scenario collection');
+  assert.ok(mainSource.includes('...nevada03CampaignPortraitAssets'), 'all Reno dialogue portraits are in the startup preload');
+  for (const asset of [...scenarioAssets, ...nevada03CampaignPortraitAssets]) {
+    const imagePath = path.join(appRoot, 'public/assets', gameAssetRelativePath(asset));
+    assert.equal(existsSync(imagePath), true, `${asset} is available offline`);
   }
 });

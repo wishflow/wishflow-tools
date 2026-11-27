@@ -4,7 +4,7 @@
 
 ## 当前发布基线
 
-- 公开版本正式战役为 Level 1–42。当前 Reno 分支已登记 Level 43 stage 和浏览器内容/replay 工厂，但主菜单、战斗演出与生产回放入口尚未接通；该分支尚未发布。Level 44–60 尚未实现。
+- 公开版本正式战役为 Level 1–42。当前 Reno 分支已登记并接通 Level 43 的菜单、战斗演出和 replay 导入；本批仍待关卡级画面核对与完整检查，尚未发布。Level 44–60 尚未实现。
 - 最新公开修复处理了资源重试绕过主菜单的问题。发布提交为 `f3b7b74e37779a196cffaea8f34113fbae81eeb8`；GitHub Actions run `45975471202` 的应用测试、共享检查、GitHub Pages 构建及 GitHub/Cloudflare Pages 部署均成功。两个站点根 `build-info.json` 的 `sourceSha` 均匹配该提交。
 - 本批完整本地检查通过：1504 项单测、220 项 Playwright E2E、TypeScript 检查、应用构建、catalog 20 项检查和共享站点构建。内置浏览器在发布版确认主菜单、地区和关卡选择、关卡介绍、难度选择及第一波对白；资源失败/恢复分支由本地 E2E 覆盖。
 - 发布比例按 `48/393 = 12.2%` 记录；本批是完整验收的重要缺陷修复。
@@ -70,8 +70,9 @@
 
 **已关闭：正式目录与浏览器场景/replay 工厂。**`campaign-nevada-03` 已登记为 Level 43，前置为 Level 42；browser content version 与 replay factory 按记录恢复 Salesman 快照，未知版本保持场景不可用。`nevada-03-formal.test.ts` 验证进度锁定/开放、三档 Free Play 与结算隔离、replay 重建；同步更新了36处固定阶段总数断言和完整 Progress 快照。相关定向检查共36项通过，`pnpm run typecheck` 通过。主菜单和战斗呈现路径仍未接入，因此本切片不代表用户入口完整。
 
-1. **菜单、战斗演出与 E2E 接线。**将 Reno 介绍、map46 选关缩略图、Free Play 选择、六波对白/头像、Nevada ambient 与战斗音乐路由接入主页面，并为 Reno 头像添加离线预载。验收：菜单选关与开场显示 Reno 文案和 map46；Free Play 三档启动且不污染战役状态；代表性短运行出现正确 Wave 1 对白/头像和 Nevada 音乐路由；回放导入从 saved content version 调用 Reno snapshot factory。定向单测与 Playwright 覆盖这些真实生产入口，不以单独构造的 `ScenarioContent` 替代页面路由验证。
-2. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
+**已关闭：菜单、战斗演出与 E2E 接线。**Reno 已接入 Level 43 菜单内容工厂、双语标题/简介、map46 缩略图、Free Play 三档开局、正式解锁/地区标签、六波对白、头像和完整场景图预载、Nevada 环境/战斗音轨选择，以及回放导入的 Salesman 快照工厂。生产 E2E 首次发现菜单虽显示 Reno、缩略图内容却退回 Oregon 07；补入 Level 43 内容分支后，菜单和正式开局均断言 `campaign-nevada-03`。进一步检查还发现完整 Reno `ScenarioContent` 没有进入启动图片收集器，因此补入包含 Salesman 解锁态的完整场景资源并添加预载回归断言。`t83-bombington-integration.spec.ts` 3 项、`t87-nevada-03-replay.spec.ts` 1 项、进度相关 `t20/t22/t25` 共 9 项 Playwright 用例通过；Reno 内容版本/正式入口/表现资源定向单测共 9 项通过，`pnpm run typecheck` 通过。静音时 E2E 观察到 Nevada 环境音轨资源请求，不播放音频。共享进度摘要断言已从 42 更新为 43。该切片尚不代表整批收尾。
+
+1. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
 
 ### 本批通过门槛
 
