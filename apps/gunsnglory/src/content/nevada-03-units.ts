@@ -8,7 +8,7 @@ import {
 } from './mississippi-unit-unlocks';
 import map from './nevada-03.json';
 
-function isRenoUnitUnlocked(
+export function nevada03UnitUnlocked(
   unitTypeId: CampaignMapUnitTypeId,
   unlocks: MississippiUnitUnlockSnapshot,
 ): boolean {
@@ -19,7 +19,7 @@ function isRenoUnitUnlocked(
 
 /** Builds Reno's fresh-game map units from the recorded milestone snapshot. */
 export function createNevada03MapUnitsFromSnapshot(unlocks: MississippiUnitUnlockSnapshot): ScenarioUnit[] {
-  const isUnlocked = (unitTypeId: CampaignMapUnitTypeId) => isRenoUnitUnlocked(unitTypeId, unlocks);
+  const isUnlocked = (unitTypeId: CampaignMapUnitTypeId) => nevada03UnitUnlocked(unitTypeId, unlocks);
   const units = createNewMexicoMapUnits(map.originalTileGrid, isUnlocked);
   const activePyromaniacCells = map.originalTileGrid.flatMap((row, y) => row.flatMap((code, x) => (
     code === 138 ? [{ x, y }] : []
