@@ -28,7 +28,7 @@
 | 项目 | 已核实基线 | 接入要求 |
 | --- | --- | --- |
 | 编号与入口 | 全局第 43 关；Nevada 第 3 关；地图和标题资源后缀 46；波次/对白编号 43。 | `campaign-nevada-03`；正式解锁要求完成 Level 42；自由模式只开放已实现的 Reno。 |
-| 地图 | TDM 为 32×24；关卡预览图 `res/drawable-mdpi-v4/gng_levelmap_46.png` 是 81×75 菜单缩略图，不是地图底图。 | 保存 APK 原始 TDM 和预览图；使用现有 TDM 渲染参考及 Nevada 地形映射生成 768 格背景与道路/桥梁命令。固定 Java Random seed 只用于稳定网页变体。 |
+| 地图 | TDM 为 32×24；关卡预览图 `res/drawable-mdpi-v4/gng_levelmap_46.png` 是 81×75 菜单缩略图，不是地图底图。TDM 与派生 JSON 已接入；现有菜单预览图已与 APK 字节核对一致。 | 固定 Java Random seed 只用于稳定网页变体；地图文件与绘制命令由 `reno-map-data.test.ts` 对 APK TDM 和转换参考复核。 |
 | 出生与出口 | 出生 `40@(19,0)` 南、`41@(20,0)` 南、`42@(31,7)` 西、`43@(31,8)` 西；出口 `48@(0,15)`、`48@(0,16)`、`48@(8,23)`、`48@(9,23)`。共享方向表生成 18 条出生到出口分支。 | 使用 TDM 路线标记和 `createMississippiRouteDefinitions`；测试全路线边界、出口、路径格及地图尺寸，不按贴图手工改路线。 |
 | 场景对象 | `112@(9,5)` Saloon、`113@(23,20)` Fort；没有 Tipi。`116` Shack ×4、`117` 小 Tipi ×4；`132@(21,5)` Gambler；`138` 活动 Pyromaniac ×1；休眠单位 marker `130` ×3、`131` ×1。 | 静态物件使用原版标记、图集和碰撞定义；玩家单位池与敌人路线池分开建模。130/131 的活动/加载语义需按 Smali 条件和 `GameObjectUnit.isUnlocked` 测试。 |
 | 解锁 | APK `GameObjectUnit.isUnlocked` 检查当前全局关卡阈值或已完成关卡。Pyromaniac 的阈值为 Level 41/已完成 Level 50；Salesman 为 Level 51/已完成 Level 60；Gambler 在 Level 41 可用。 | Reno 正式关卡达到 Level 43 时，Pyromaniac 与 Gambler 可用；Salesman 仅在现有进度已满足 Level 51/60 门槛时出现。回放版本须保存会改变初始单位的解锁快照。 |
@@ -58,11 +58,12 @@
 
 ### 按切片实施
 
-1. **地图原始材料与绘制数据。**从 APK 提取 TDM、预览缩略图；用现有 `deriveOriginalTdmMapDrawCommands()` 生成 map46 JSON。增加字节、尺寸、768 格、渲染命令和 collision-code 完整性测试；将生成结果与现有 Nevada map44/map45 的转换器输出结构核对。验收：原始文件与 APK 字节相等，网格维度与 TDM 头一致，背景每格恰好一条命令，路径/桥/桥墩使用 Nevada 对应图层，无越界/重复位置。
-2. **路线、静态物件和起始单位。**接入 Reno 场景、路线、装饰、建筑、碰撞、睡眠/活动单位、Saloon/Fort 玩家出生点和 Wave 1 池动作。增加独立 TDM trace 与生产路线比对，检查 18 条路径的每条中间格都落在 APK 路线/桥面编码上；检查 130/131 的新局、读档和解锁快照；确认未创建不存在的 Tipi。验收：对象数量/坐标、单位类型/活动状态、碰撞区域和 pool 类型逐项与 TDM/Smali 一致；地图场景可以由真实 GameSession 创建。
-3. **规则、奖励箱、六波、Gambler。**新增 Level43 参数、难度 HP 系数、奖励箱配置、精彩击杀阈值、六波与全部 16 个 request rows；将 Gambler 单位绑定 89 秒 cooldown 与本关可用 prize 类型/模板。新增逐字段 fixture-independent 数据断言及短会话轨迹，至少验证一条普通请求、Boss 槽、敌人 route 映射、升级上限、初始资源和 Gambler 交互状态。验收：模型槽位与 APK `Wave.setContentForSpawnPoint` 一一对应，游戏模拟读取到的开局/规则字段与参数表一致，不以 UI mock 代替规则测试。
-4. **文案、头像/音乐及正式目录。**接入 Reno 中英文标题、简介、六条逐波对白、原版 portrait 和 Nevada 音乐；注册 Level 43 正式 stage、Level 42 前置解锁、Free Play 入口、菜单缩略图、battle/replay factory 与录制单位解锁快照。验收：未完成 42 时正式关卡不可进入、完成 42 后可进入；Free Play 直接选择 Reno 不写战役完成状态；六波对白/头像顺序正确；页面构造、回放导入/导出均恢复同一内容版本。
-5. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
+**已关闭：地图原始材料与绘制数据。** `td_map_46.tdm` 已复制到 public 与 test fixture，`nevada-03.json` 由现有 Java Random 渲染参考生成；菜单预览图原已存在且与 APK 字节一致。`tests/reno-map-data.test.ts` 覆盖 770 字节资源、32×24/768 格、全背景/道路命令、反解 collision-code 和预览 PNG 尺寸；2 项定向测试及 TypeScript 检查通过。
+
+1. **路线、静态物件和起始单位。**接入 Reno 场景、路线、装饰、建筑、碰撞、睡眠/活动单位、Saloon/Fort 玩家出生点和 Wave 1 池动作。增加独立 TDM trace 与生产路线比对，检查 18 条路径的每条中间格都落在 APK 路线/桥面编码上；检查 130/131 的新局、读档和解锁快照；确认未创建不存在的 Tipi。验收：对象数量/坐标、单位类型/活动状态、碰撞区域和 pool 类型逐项与 TDM/Smali 一致；地图场景可以由真实 GameSession 创建。
+2. **规则、奖励箱、六波、Gambler。**新增 Level43 参数、难度 HP 系数、奖励箱配置、精彩击杀阈值、六波与全部 16 个 request rows；将 Gambler 单位绑定 89 秒 cooldown 与本关可用 prize 类型/模板。新增逐字段 fixture-independent 数据断言及短会话轨迹，至少验证一条普通请求、Boss 槽、敌人 route 映射、升级上限、初始资源和 Gambler 交互状态。验收：模型槽位与 APK `Wave.setContentForSpawnPoint` 一一对应，游戏模拟读取到的开局/规则字段与参数表一致，不以 UI mock 代替规则测试。
+3. **文案、头像/音乐及正式目录。**接入 Reno 中英文标题、简介、六条逐波对白、原版 portrait 和 Nevada 音乐；注册 Level 43 正式 stage、Level 42 前置解锁、Free Play 入口、菜单缩略图、battle/replay factory 与录制单位解锁快照。验收：未完成 42 时正式关卡不可进入、完成 42 后可进入；Free Play 直接选择 Reno 不写战役完成状态；六波对白/头像顺序正确；页面构造、回放导入/导出均恢复同一内容版本。
+4. **关卡级收尾。**运行 Reno 定向单测、`GameSession` 轨迹、目录/E2E 与生产 renderer 视觉核对；用内置浏览器窗口模式、静音确认 Reno 选关介绍、开始后地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，仅记录最终结论、来源入口和静态/运行验证边界。关闭问题时更新经验记录和本计划。批次完成后运行 `pnpm run test:ci` 与共享站点检查；通过后按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA。未做完整通关，不为本关启动 Android；只有静态证据无法回答具体行为时再提出一个有明确观测目标的定点检查。
 
 ### 本批通过门槛
 
