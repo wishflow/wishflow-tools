@@ -6,7 +6,7 @@
 
 - 公开版本正式战役为 Level 1–42。当前 Reno 分支已登记并接通 Level 43 的菜单、战斗演出和 replay 导入；本批仍待关卡级画面核对与完整检查，尚未发布。Level 44–60 尚未实现。
 - 最新公开修复处理了资源重试绕过主菜单的问题。发布提交为 `f3b7b74e37779a196cffaea8f34113fbae81eeb8`；GitHub Actions run `45975471202` 的应用测试、共享检查、GitHub Pages 构建及 GitHub/Cloudflare Pages 部署均成功。两个站点根 `build-info.json` 的 `sourceSha` 均匹配该提交。
-- Reno 本批目前未通过最终完整检查，不能沿用上一批的测试数字作为本批结果。最近一次完整单测为 1523 通过、10 失败；失败根因是 Fort Kaboom 完整阶段数组和 wagon coverage 汇总仍停在42关，以及 Reno wagon-route-matrix 隔离夹具删除全部单位、却保留 Casino/Gambler 规则。对应定向检查现已通过：目录/交叉断言、波次覆盖统计、桥面全图扫描和8条 Reno 车辆分岔轨迹。最终 `pnpm run test:ci` 与共享站点检查尚未重跑。
+- Reno 本批目前未通过最终完整检查。未设置 `CI=1` 的一次完整 `test:ci` 中，TypeScript、1533 项单测和生产构建通过，但 E2E 为159通过、63超时/失败；Playwright 当时使用默认并发 worker。设置 `CI=1` 后，之前超时的轻量设置 E2E 单 worker 重测通过（1项，4.5秒），支持资源竞争假设，但尚不能代替整套 E2E。最终整批检查仍未通过。目录/交叉断言、波次覆盖统计、桥面全图扫描和8条 Reno 车辆分岔轨迹定向检查通过。
 - 发布比例按 `48/393 = 12.2%` 记录；本批是完整验收的重要缺陷修复。
 
 ## 最近反馈状态
@@ -72,7 +72,8 @@
 
 **已关闭：菜单、战斗演出与 E2E 接线。**Reno 已接入 Level 43 菜单内容工厂、双语标题/简介、map46 缩略图、Free Play 三档开局、正式解锁/地区标签、六波对白、头像和完整场景图预载、Nevada 环境/战斗音轨选择，以及回放导入的 Salesman 快照工厂。生产 E2E 首次发现菜单虽显示 Reno、缩略图内容却退回 Oregon 07；补入 Level 43 内容分支后，菜单和正式开局均断言 `campaign-nevada-03`。进一步检查还发现完整 Reno `ScenarioContent` 没有进入启动图片收集器，因此补入包含 Salesman 解锁态的完整场景资源并添加预载回归断言。`t83-bombington-integration.spec.ts` 3 项、`t87-nevada-03-replay.spec.ts` 1 项、进度相关 `t20/t22/t25` 共 9 项 Playwright 用例通过；Reno 内容版本/正式入口/表现资源定向单测共 9 项通过，`pnpm run typecheck` 通过。静音时 E2E 观察到 Nevada 环境音轨资源请求，不播放音频。共享进度摘要断言已从 42 更新为 43。该切片尚不代表整批收尾。
 
-1. **整批复验与 Reno 关卡收尾。**先运行 `pnpm run test:ci`，核对完整单测、构建和 Playwright E2E；若再失败，以新堆栈更新计划后单独修复，不以此前定向通过替代整批验收。随后运行 `pnpm run test:catalog` 与 `pnpm run build:site`；用内置浏览器窗口模式、静音确认当前代码构建的 Reno 选关介绍、地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，记录静态来源、可复现动态轨迹、代表性画面和未覆盖边界。所有检查通过后才按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA；未做完整通关，不为本关启动 Android，除非静态证据无法回答一个明确的行为问题。
+1. **用串行配置完成整批检查。**运行 `CI=1 PLAYWRIGHT_PORT=<独立端口> pnpm run test:ci`，核对完整单测、构建和 E2E。此前超时的代表性 E2E 已在单 worker 模式下通过；若完整运行仍失败，检查失败现场并修复实际问题，不延长超时或删断言；修复后按流程更新计划，再执行最终完整检查。
+2. **关卡级收尾与集成发布。**完整检查通过后运行 `pnpm run test:catalog` 与 `pnpm run build:site`；用内置浏览器窗口模式、静音确认当前代码构建的 Reno 选关介绍、地图图层、路线、对象及第一波对白。生成精简的 `reno-static-audit.md`，记录静态来源、可复现动态轨迹、代表性画面和未覆盖边界。所有检查通过后才按 Guns’n’Glory 分支流程 squash 集成、发布并核对部署 SHA；未做完整通关，不为本关启动 Android，除非静态证据无法回答一个明确的行为问题。
 
 ### 本批通过门槛
 
