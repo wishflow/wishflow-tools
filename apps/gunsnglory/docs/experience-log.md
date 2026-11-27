@@ -847,6 +847,14 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **修复与验证：**更新 Apache Valley 的完整依赖清单，断言正式目录尾部依次是 Labyrinth Gulch 41、Bombington 42、Reno 43，并将 Reno 按独立路线展开和官方波次数据计算出的 6 组车辆交叉逐项加入清单；未改动生产路线。三个定向单测全部通过。
 - **防回归：**新增正式关卡时，除了搜索固定阶段计数，还要检索 `officialCampaignStages` 的完整期望、`.at(-1)`/尾部位置断言、正式依赖快照、地图交叉/路径清单及所有跨关卡矩阵。路线交叉测试应重新从 TDM 路线和波次请求数据推导期望，不通过删除新发现项或改路线来使旧测试变绿。
 
+## 合成关卡测试裁剪时必须保留场景契约
+
+- **状态：**Reno 相关桥面与车辆路线定向检查已修复并通过；完整 `test:ci` 尚未重跑。
+- **表现：**全图桥面扫描和 Reno wagon-route-matrix 在建立临时 `ScenarioContent` 时触发 `scenario-unavailable`。桥面测试复制了地图里的 Casino decoration，却只放入测试枪手，也没有 Gambler wager rules；路线测试为避免防御单位过早击杀敌车而清空全部单位，却保留了 Casino、Gambler 定义和配对校验。Reno 正式场景本身可正常启动，失败发生在测试合成场景初始化。
+- **根因：**`resolveGamblerCasinoCells()` 在 `GameSession.open()` 时要求 Casino、activity 5 Gambler 和奖池规则保持配对。测试把不相关的单位裁掉时，没有先识别这个跨对象不变量，导致运动规则尚未运行就被场景入口拒绝。
+- **修复与验证：**桥面探针在合成 map decorations 中移除 Casino，但仍使用源地图全部 decorations 计算候选桥格及静态碰撞排除；车辆路线隔离仅移除正式防御单位，保留 Gambler 与其 Casino 配对。桥面全图测试通过；Level 43 的8条 covered-wagon/stagecoach 路线测试全部通过。没有放宽生产场景校验，也没有改变 Reno 内容。
+- **防回归：**裁剪正式场景建立测试夹具时，先列出 `ScenarioContent` 的跨字段约束（如 Casino/Gambler、Dynamite 标记、玩家池建筑模板），只移除待测规则真正无关的实体；运动测试仍要保留有效会话必需的对象。若要排除对象，说明它们是否会影响目标轨迹，并保留初始化契约。
+
 
 - **玩家池动作的 wave 与 action 参数要追到消费端：**Wayne Waters 的两个 addActionForSpawnPool 调用都指定 wave 1；第一个 action 1 表示 SET，第二个 action 3 表示 SET_MAX。初稿曾把第二个调用的 action 值误当成发生波次。复核时应从方法签名、字段写入和 performActionsForWave 消费逻辑确认参数顺序，不按数值或调用位置推测。
 - **TDM 对象分派要同时检查直接比较和 packed-switch：**Wayne Waters 的 raw 126 由 createGameObjectsFromBasicMap 中 packed-switch 之前的直接相等分支创建水边石块。只看 packed-switch 会漏掉该对象。检查 marker 时应覆盖整个分派方法、构造器及绘制/碰撞副作用，不把 switch 表当作完整分派清单。
