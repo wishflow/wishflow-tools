@@ -839,6 +839,14 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **Dakota 地区贴图必须覆盖首关：**Loot Lakes（全局关卡31）在 Dakota LevelPack 中仍使用普通树和岩石，而同包后续关卡与 Snow Town 已切换雪地资源。APK `Dakota.getFirstLevelIdPack()` 返回31，`loadIngameImagesPack()` 在 LevelPack 层把雪地树/岩石 A/B 写入通用缓存槽；Loot Lakes 的 TDM 含 raw 69/70/71。遗漏原因是早先只把目录从 Dakota 第2关起命名为 `dakota-02`，雪地图集测试也从这些文件名开始，没有把旧命名 `oregon-11` 的 Dakota 首关纳入覆盖矩阵。现已将 Loot Lakes 的三个 marker 改用雪地资源，并把区域首关加入 `dakota-snow-biome-assets.test.ts`；`oregon-11-map-entities.test.ts` 继续核对坐标和碰撞不变。以后按 APK LevelPack 的起始关卡及资源替换调用范围确定区域资源覆盖，不按 TypeScript 模块前缀或新增地图名称缩小范围；若旧模块名与地区目录不一致，测试清单应同时记录全局关卡号、区域序号和地图文件号。
 - **单个对象行必须与 TDM 频次和坐标表闭合：**Six Grandfathers 的静态审计表误记 raw `109@(13,1)` 为活动 Grandpa；同一报告的 raw marker 频次表并没有 `109`，且该坐标的 TDM 实际为 raw `32`。APK TDM fixture 与派生网格一致，错误发生在报告转录/汇总，没有证据表明 DEX 对象构造分析错误。M33-C 测试在实现前发现矛盾，现已删除虚构对象。新地图审计的每个对象行必须同时满足：目标 TDM 的 marker 频次、全部坐标、对象构造/activity 分支三者一致；汇总频次和原始字节要能反向覆盖表格的每一行。
 
+## 新正式关卡接入后要刷新全局目录断言和路线交叉清单
+
+- **状态：**Reno Level 43 的目录与路线交叉定向测试已修复并通过；批次全量检查尚未结束。
+- **表现：**第一次完整单测在 Reno 正式登记后发现 `apache-valley.test.ts` 仍期待旧的最后一关清单，`nevada-01-formal.test.ts` 把 Level 41/42 当成数组末两项，`official-transport-route-intersections.test.ts` 则没有包含 Reno 的同波次车辆路线交叉。生产目录中 Level 41、42、43 的编号和依赖关系正确。
+- **根因：**这些测试维护了完整目录或地图交叉的显式期望；新增关卡时只更新了主要 Progress 快照和部分固定数量断言，没有检索所有测试中的尾部顺序及路线覆盖清单。不是战役目录或 Reno 路线规则的运行缺陷。
+- **修复与验证：**更新 Apache Valley 的完整依赖清单，断言正式目录尾部依次是 Labyrinth Gulch 41、Bombington 42、Reno 43，并将 Reno 按独立路线展开和官方波次数据计算出的 6 组车辆交叉逐项加入清单；未改动生产路线。三个定向单测全部通过。
+- **防回归：**新增正式关卡时，除了搜索固定阶段计数，还要检索 `officialCampaignStages` 的完整期望、`.at(-1)`/尾部位置断言、正式依赖快照、地图交叉/路径清单及所有跨关卡矩阵。路线交叉测试应重新从 TDM 路线和波次请求数据推导期望，不通过删除新发现项或改路线来使旧测试变绿。
+
 
 - **玩家池动作的 wave 与 action 参数要追到消费端：**Wayne Waters 的两个 addActionForSpawnPool 调用都指定 wave 1；第一个 action 1 表示 SET，第二个 action 3 表示 SET_MAX。初稿曾把第二个调用的 action 值误当成发生波次。复核时应从方法签名、字段写入和 performActionsForWave 消费逻辑确认参数顺序，不按数值或调用位置推测。
 - **TDM 对象分派要同时检查直接比较和 packed-switch：**Wayne Waters 的 raw 126 由 createGameObjectsFromBasicMap 中 packed-switch 之前的直接相等分支创建水边石块。只看 packed-switch 会漏掉该对象。检查 marker 时应覆盖整个分派方法、构造器及绘制/碰撞副作用，不把 switch 表当作完整分派清单。
