@@ -25,12 +25,18 @@
 - 发布 workflow 的应用测试、共享检查、Pages 构建和部署均成功；线上构建 SHA 与发布提交一致。
 - 生产构建仍报告主 JavaScript chunk 大于 500 kB 的提示；构建成功，该提示不是本批引入的功能失败，暂不扩大范围处理。
 
-### 下一步：发布分支同步与内置浏览器验收
+### 下一步：内置浏览器交互验收
 
 | 顺序 | 工作 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
-| 1 | 将发布提交合并回 `gunsnglory`、推送并核对远端分支。 | `master` 与 `origin/master` 对齐；`gunsnglory` 包含发布提交并与 `origin/gunsnglory` 对齐；相关工作树的上游与状态已核查。 | 进行中 |
-| 2 | 使用 Codex 内置浏览器在窗口模式、静音下检查公开页面：Free Play、正式解锁、关卡说明、首波对白和地图。 | 实际页面交互与发布提交一致；不打完整战役。必须通过内置浏览器观察并操作，不能以 `open_in_codex` 返回 queued 代替。 | 待开始 |
+| 1 | 将发布提交合并回 `gunsnglory`、推送并核对远端分支。 | `master` 与 `origin/master` 均为 `2c07a52`；`gunsnglory` 与 `origin/gunsnglory` 均为 `dba6da9`，且集成分支包含发布提交。 | 已完成 |
+| 2 | 使用 Codex 内置浏览器在窗口模式、静音下检查公开页面：Free Play、正式解锁、关卡说明、首波对白和地图。 | 实际页面交互与发布提交一致；不打完整战役。必须通过内置浏览器观察并操作，不能以 `open_in_codex` 返回 queued 代替。 | 等待可用的内置浏览器交互控件 |
+
+### 工作树核对
+
+- 干净的 Guns’n’Glory 集成工作树位于 `/private/tmp/gng-reno-integration-20261130`，HEAD 与 `origin/gunsnglory` 同为 `dba6da9`；发布工作树位于 `/private/tmp/gng-reno-publish-20261130`，HEAD 与 `origin/master` 同为 `2c07a52`。
+- 主工作树 `/Users/shiwei/.codex/worktrees/f862/wishflow-tools` 位于旧分支 `codex/gng-ui-fidelity-current`，本地保留18个远端没有的提交，并落后 `origin/gunsnglory` 142个提交；两边代码树有239个文件差异。该工作树包含过时实现，必须保留并单独审计；不得直接合并、重置或作为后续开发基线。
+- 本轮 `git fetch origin master gunsnglory` 后确认上述远端指针。内置浏览器控件尚不可用；`open_in_codex` 只能打开页面，返回 queued 不能证明页面已观察或交互。
 
 ## 发布边界
 
