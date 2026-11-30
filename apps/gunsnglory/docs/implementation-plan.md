@@ -54,8 +54,8 @@
 
 ### 按顺序执行
 
-1. **扩展可玩地图矩阵。**依据 `campaign-catalog.ts`、`official-campaign.ts`、关卡 JSON 与 TDM 来源，补齐 42–44 行，核对关卡号、地图文件号、名称和测试链接。将自动断言、结构化路线/碰撞检查、生产渲染观察分别标注；没有直接证据的栏保持未核。
-2. **复核玩家移动与碰撞汇总。**检查 `player-collision.test.ts`、`player-unit-anchor.test.ts`、`all-maps-player-bridge.test.ts` 是按 `officialCampaignStages` 动态遍历还是固定到 41 关；运行针对性用例。仅当实际迭代 44 关且用例通过时，才能把对应自动覆盖统计更新为 44/44。代表关对象会话和生产画面样本继续单独计数。
+1. **扩展可玩地图矩阵：已完成。**依据 `campaign-catalog.ts`、`official-campaign.ts`、场景数据和 TDM 测试补齐 Level 42–44，校验名称、地图号、32×24 尺寸与测试链接；自动覆盖、结构化路线检查和生产画面分别标注。`map-coverage-matrix.md` 现列出44关；新增三关仍未被描述为逐图目视验收。
+2. **复核玩家移动与碰撞汇总：测试完成，审计文档待更新。**确认 `player-collision.test.ts`、`player-unit-anchor.test.ts`、`all-maps-player-bridge.test.ts` 均按 `officialCampaignStages` 遍历，并运行这三项及 42–44 专项测试，38/38 通过。下一切片更新 `player-collision-audit.md` 的当前关卡范围与统计；代表关对象会话和生产画面样本仍单独计数。
 3. **复核交通实体清单。**从当前 44 个正式 ScenarioContent 重算静态运输组与波次请求总数；检查 Bombington、Reno、Hoover Valley 的车辆/列车、移动路线和 renderer 测试。更新明细和汇总时，保留动态难度及随机生成边界，不把请求数说成实际出场数。
 4. **确定 Level 45 的内容入口。**完成 42–44 账本核对后，检查 `campaign-catalog.ts` 中 Level 45 Railroad Crossing 对应的 APK 静态审计、资源和现有代码；先写可判定的内容接入计划，再实现地图、路线/对象、规则/波次、表现/语言与正式/自由模式接线。若仍缺关键 APK 证据，先补研究，不猜参数。
 
