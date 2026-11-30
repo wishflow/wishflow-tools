@@ -11,20 +11,23 @@ import { nevada03CampaignId, nevada03CampaignContentVersionPrefix } from '../src
 import { createGame } from '../src/game';
 
 test('Reno content version round-trips only the Salesman milestone that changes this level', () => {
-  assert.deepEqual(nevada03ContentSnapshotFor([]), { salesman: false });
-  assert.deepEqual(nevada03ContentSnapshotFor(['campaign-alaska-10']), { salesman: true });
+  assert.deepEqual(nevada03ContentSnapshotFor([]), { salesman: false, globalLevel: 43 });
+  assert.deepEqual(nevada03ContentSnapshotFor(['campaign-alaska-10']), { salesman: true, globalLevel: 43 });
   assert.equal(nevada03CampaignContentVersionForCompletedScenarioIds([]),
-    `${nevada03CampaignContentVersionPrefix}-salesman0`);
+    `${nevada03CampaignContentVersionPrefix}-salesman0-level43`);
   assert.equal(nevada03CampaignContentVersionForCompletedScenarioIds(['campaign-alaska-10']),
-    `${nevada03CampaignContentVersionPrefix}-salesman1`);
+    `${nevada03CampaignContentVersionPrefix}-salesman1-level43`);
   assert.equal(nevada03CampaignContentVersionFromSnapshot({ salesman: false }),
     `${nevada03CampaignContentVersionPrefix}-salesman0`);
   assert.deepEqual(nevada03ContentSnapshotFromCampaignContentVersion(
-    `${nevada03CampaignContentVersionPrefix}-salesman0`,
-  ), { salesman: false });
+    `${nevada03CampaignContentVersionPrefix}-salesman0-level43`,
+  ), { salesman: false, globalLevel: 43 });
+  assert.deepEqual(nevada03ContentSnapshotFromCampaignContentVersion(
+    `${nevada03CampaignContentVersionPrefix}-salesman1-level43`,
+  ), { salesman: true, globalLevel: 43 });
   assert.deepEqual(nevada03ContentSnapshotFromCampaignContentVersion(
     `${nevada03CampaignContentVersionPrefix}-salesman1`,
-  ), { salesman: true });
+  ), { salesman: true }, 'the old Salesman-only version remains readable');
   assert.equal(nevada03ContentSnapshotFromCampaignContentVersion(undefined), undefined);
   assert.equal(nevada03ContentSnapshotFromCampaignContentVersion('old-reno-content'), undefined);
   assert.equal(nevada03ContentSnapshotFromCampaignContentVersion(
@@ -32,6 +35,9 @@ test('Reno content version round-trips only the Salesman milestone that changes 
   ), undefined);
   assert.equal(nevada03ContentSnapshotFromCampaignContentVersion(
     `${nevada03CampaignContentVersionPrefix}-salesman1-extra`,
+  ), undefined);
+  assert.equal(nevada03ContentSnapshotFromCampaignContentVersion(
+    `${nevada03CampaignContentVersionPrefix}-salesman1-level61`,
   ), undefined);
   assert.throws(() => nevada03CampaignContentVersionFromSnapshot({ salesman: 1 } as never), TypeError);
 });

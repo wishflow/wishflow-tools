@@ -116,7 +116,8 @@ test('Hoover Valley replay restores the recorded map-unit and Dynamite snapshot'
     assert.equal(session.startRecord.contentVersion, contentVersion);
     assert.equal(session.observe().units.some(({ type }) => type === 'grandpa'), true);
     assert.equal(session.observe().units.some(({ type }) => type === 'sniper'), true);
-    assert.equal(session.observe().units.some(({ type }) => type === 'pyromaniac'), false);
+    assert.equal(session.observe().units.some(({ type }) => type === 'pyromaniac'), true,
+      'global Level 44 makes Pyromaniac hires available before the Level 50 completion milestone');
     assert.equal(session.observe().units.some(({ type }) => type === 'salesman'), false);
   } finally {
     session.close();

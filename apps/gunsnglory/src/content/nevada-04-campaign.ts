@@ -22,12 +22,14 @@ import {
   nevada04ContentSnapshotFor,
   type Nevada04ContentSnapshot,
 } from './nevada-04-content-version';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
 /** Builds Hoover Valley with the active profile's effective map-unit and Dynamite unlocks. */
 export function createNevada04CampaignContent(
   completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 44 },
 ): ScenarioContent {
-  return createNevada04CampaignContentFromSnapshot(nevada04ContentSnapshotFor(completedScenarioIds));
+  return createNevada04CampaignContentFromSnapshot(nevada04ContentSnapshotFor(completedScenarioIds, context));
 }
 
 /** Replay construction uses its recorded snapshot, independent of the importing profile. */

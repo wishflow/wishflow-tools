@@ -1016,7 +1016,10 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 
 ## 地图单位解锁阈值不等于完成关卡里程碑
 
-- **发现与证据：**APK `GameObjectUnit.isUnlocked(type)` 对特殊地图单位同时检查当前所选全局关卡阈值与已完成里程碑。Pyromaniac(type 35) 为 `[41,50]`，Salesman(type 36) 为 `[51,60]`；Sniper(type 5) 为 `[31,40]`，Grandpa(type 6) 为 `[21,30]`。前项是达到即可使用的全局关卡，后项是替代解锁条件的完成关卡。
-- **现有差异：**网页 `mississippiUnitUnlocked()` 只保存四个里程碑完成布尔值，未编码当前关卡阈值。Level 45 的 TDM 有4个 raw130 Pyromaniac；在 Level 45 尚未完成 Level50 的 profile 下，APK 会显示已解锁，当前快照 helper 却会省略这些单位。此问题可能影响 Level 41–44 的原始地图单位，尚未逐图核对/修复。
-- **漏测点：**过往解锁测试只切换 `completedScenarioIds`，没有在里程碑未完成时选择达到 availability threshold 的地图，也没有同时验证其初始单位、招募状态和 replay 重建。
-- **防回归与边界：**内容 builder 需要显式接收/推导所选全局关卡，区分“当前关卡达到阈值”和“历史完成里程碑”；所有受影响地图应做 TDM 单位期望矩阵。改变 snapshot 后检查内容版本与旧 replay 兼容，不得直接把 Pyro 标记为永久全局解锁。Level 45 的具体修正列在[实施计划](implementation-plan.md)中；在修复和矩阵通过前不将该问题写成已解决。
+**状态：**Level 42–44 已加入当前关卡上下文，并以 TDM marker、正式 `GameSession` 和回放快照验证；Level 41 保持原先固定内容版本。Level 45 静态单位构造器已用 Level 45 快照核对，但该关尚无正式 `ScenarioContent`/replay builder，完整会话和回放验证仍在[实施计划](implementation-plan.md)的关卡组装步骤中。
+
+- **APK 规则：**`GameObjectUnit.isUnlocked(type)` 同时检查当前所选全局关卡阈值和已完成里程碑。Pyromaniac(type 35) 为 `[41,50]`，Salesman(type 36) 为 `[51,60]`；Sniper(type 5) 为 `[31,40]`，Grandpa(type 6) 为 `[21,30]`。前项是达到即可使用的全局关卡，后项是替代解锁条件的完成关卡。
+- **网页根因：**共享 `mississippiUnitUnlocked()` 已实现“里程碑完成或当前关卡达到阈值”，但 Bombington 与 Hoover 的内容快照调用它时没传当前关卡，因此新局只按里程碑过滤单位；Level 42 和 44 的 raw100/101/130 招募标记会在零进度下漏掉。Reno 已按 Level 43 显式保留前几种单位，但其旧内容版本只记录 Salesman 状态，没有记录所选阶段。Railroad Crossing 尚未组装为正式场景，不能把静态 helper 结果说成正式会话已验证。
+- **漏测点：**旧用例只切换 `completedScenarioIds` 或手工构造里程碑快照，没有在“目标关卡已达到门槛、对应完成里程碑仍未完成”的新局中逐项比较原始 TDM marker、最终招募单位和 replay 重建。
+- **修复与验证：**Bombington、Reno、Hoover 的新局默认上下文分别记录 Level 42、43、44；新版 replay 内容版本携带所选关卡。旧版无阶段号版本仍可解析并按原单位快照重建；阶段号与关卡身份不符的版本会被拒绝。Level 45 静态构造测试用阶段 45 检查 raw100/101/130/131，确认 Salesman 未提前开放。`nevada-41-45-stage-unlocks.test.ts` 与相关关卡、31–40 阈值回归合计35项通过，`pnpm run typecheck` 通过。
+- **防回归与边界：**内容 builder 必须接收或明确设定当前关卡上下文，并分开保留历史里程碑；每个已登记关卡应从零进度检查 TDM 初始单位和回放重建。静态地图 helper 只能证明该构造器，不代表正式场景接线。Level 45 正式会话和回放尚未验证；不要把 Pyromaniac 标成永久全局解锁，也不要在关卡加入正式目录前声称整关完成。
