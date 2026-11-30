@@ -57,9 +57,9 @@ test('Free Play opens Bombington in any difficulty without changing the campaign
 
   await page.getByTestId('menu-free-play').click();
   await page.getByTestId('campaign-region-nevada').click();
-  await expect(page.getByTestId('campaign-menu-progress')).toContainText('2 implemented levels available');
+  await expect(page.getByTestId('campaign-menu-progress')).toContainText('3 implemented levels available');
   await expect(page.getByTestId('campaign-level-42')).toBeEnabled();
-  await expect(page.getByTestId('campaign-level-43')).toBeDisabled();
+  await expect(page.getByTestId('campaign-level-43')).toBeEnabled();
   await page.getByTestId('campaign-level-42').click();
 
   await expect(page.getByRole('heading', { name: 'Bombington' })).toBeVisible();
@@ -100,7 +100,62 @@ test('Free Play opens Bombington in any difficulty without changing the campaign
   });
 });
 
-test('Formal Bombington stays locked until Labyrinth Gulch is complete', async ({ page }) => {
+test('Free Play opens Reno with the registered map, copy, and Nevada presentation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await keepSoundOff(page);
+  await writeProfile(page, []);
+  await page.reload();
+  await keepSoundOff(page);
+
+  await page.getByTestId('menu-free-play').click();
+  await page.getByTestId('campaign-region-nevada').click();
+  await expect(page.getByTestId('campaign-menu-progress')).toContainText('3 implemented levels available');
+  await expect(page.getByTestId('campaign-level-43')).toBeEnabled();
+  await page.getByTestId('campaign-level-43').click();
+
+  await expect(page.getByRole('heading', { name: 'Reno' })).toBeVisible();
+  const mapArt = page.locator('.campaign-overview-level-art');
+  await expect(mapArt).toHaveAttribute('src', /gng_levelmap_46\.png/);
+  await expect.poll(() => mapArt.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByTestId('campaign-overview-minimap')).toHaveAttribute(
+    'data-scenario-id', 'campaign-nevada-03',
+  );
+  await expect(page.locator('.campaign-level-description')).toHaveText(
+    'Reno is a beautiful small town which is famous for its casino.',
+  );
+  await page.getByRole('button', { name: 'Switch interface language to Chinese' }).click();
+  await expect(page.getByRole('heading', { name: '雷诺' })).toBeVisible();
+  await expect(page.locator('.campaign-level-description')).toHaveText('雷诺是座美丽的小镇，以赌场闻名。');
+  await page.getByRole('button', { name: '切换界面语言为英文' }).click();
+
+  const musicRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/music/')) musicRequests.push(request.url());
+  });
+  await page.getByTestId('campaign-stage-play').click();
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    await expect(page.getByTestId(`campaign-difficulty-${difficulty}`)).toBeEnabled();
+  }
+  await page.getByTestId('campaign-difficulty-hard').click();
+
+  await expect(page.locator('#scene-title')).toHaveText('Reno · Level 43');
+  await expect(page.getByTestId('scene-context')).toHaveText('FREE PLAY · NEVADA · 43');
+  await expect(page.getByTestId('campaign-wave-intro')).toBeVisible();
+  await expect(page.getByTestId('campaign-wave-intro-wave')).toHaveText('Wave 1 of 6');
+  await expect(page.getByTestId('campaign-wave-intro-text')).toHaveText(
+    'Gamble with me and win something awesome!',
+  );
+  const portrait = page.getByTestId('campaign-wave-intro-portrait');
+  await expect(portrait).toHaveAttribute('src', /portrait_gambler\.png/);
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => musicRequests.some((url) => url.includes('music_atmo_nevada.ogg'))).toBe(true);
+  await expect(page.getByTestId('asset-load-error')).toBeHidden();
+  await expect(page.getByTestId('menu-sound')).toHaveAttribute('aria-pressed', 'false');
+  await expect(await readProfile(page)).toMatchObject({ completedScenarios: [], highScores: {} });
+});
+
+test('Formal Nevada stages unlock in order and Reno starts after Bombington completion', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await keepSoundOff(page);
@@ -135,4 +190,21 @@ test('Formal Bombington stays locked until Labyrinth Gulch is complete', async (
   await expect(page.getByTestId('scene-context')).toHaveText('NEVADA · 42');
   await expect(page.getByTestId('campaign-wave-intro-wave')).toHaveText('Wave 1 of 10');
   await expect(page.getByTestId('asset-load-error')).toBeHidden();
+
+  await writeProfile(page, ['campaign-nevada-01', 'campaign-nevada-02']);
+  await page.reload();
+  await keepSoundOff(page);
+  await page.getByTestId('menu-start').click();
+  await page.getByTestId('campaign-region-nevada').click();
+  await expect(page.getByTestId('campaign-level-43')).toBeEnabled();
+  await page.getByTestId('campaign-level-43').click();
+  await expect(page.getByRole('heading', { name: 'Reno' })).toBeVisible();
+  await expect(page.getByTestId('campaign-overview-minimap')).toHaveAttribute(
+    'data-scenario-id', 'campaign-nevada-03',
+  );
+  await page.getByTestId('campaign-stage-play').click();
+  await page.getByTestId('campaign-difficulty-medium').click();
+  await expect(page.locator('#scene-title')).toHaveText('Reno · Level 43');
+  await expect(page.getByTestId('scene-context')).toHaveText('NEVADA · 43');
+  await expect(page.getByTestId('campaign-wave-intro-wave')).toHaveText('Wave 1 of 6');
 });

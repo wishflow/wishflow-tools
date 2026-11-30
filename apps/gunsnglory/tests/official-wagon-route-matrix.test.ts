@@ -32,7 +32,9 @@ function isolateOfficialRouteCase(routeCase: OfficialWagonRouteCase): ScenarioCo
   const { waveNumber, spawnPointId, requestIndex } = routeCase;
   // The route assertion is about enemy vehicle movement. Official defense
   // units can destroy the isolated request before it reaches its branch.
-  source.units = [];
+  // Retain Gambler units because the session validates each casino/Gambler
+  // pair even when the route probe otherwise removes all official defenses.
+  source.units = source.units.filter(({ type }) => type === 'gambler');
   source.campaignUnitPool = undefined;
   return {
     ...source,

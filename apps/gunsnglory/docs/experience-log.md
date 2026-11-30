@@ -31,6 +31,13 @@
 - **修复与防回归：**验收线上页面时先读根 `build-info.json`，再将其来源标识放入 `?release=` 查询参数后检查画面；并确认版本化页面与部署来源一致。若两者仍不一致，再查实际资源来源，不重复改已在本地正确的 CSS。
 - **避免重复：**部署 SHA 一致是必要条件，但单独不能证明截图使用了对应页面资源。所有线上 UI 截图和交互记录都要标注版本化页面地址；窗口模式与静音要求仍照常执行。
 
+## REA 反编译空分支必须回到 Smali 核验
+
+- **表现与复现：**检查 `GameObjectManager.createGameObjectsFromBasicMap()` 时，JADX 将 TDM code 130/131 显示为 `if (fromLoadGame) {}` 空分支。若只读伪代码，会把休眠单位误判成新局不创建。
+- **根因与证据：**该方法的 decompiler 输出未还原实际条件体。APK Smali 的 packed-switch 将 130/131 映射到单位创建分支；条件实际是新局 (`fromLoadGame == false`) 时创建 activity 4 单位，读档时不从地图重复生成。`GameObjectUnit.create()` 随后检查 `isUnlocked()`，所以还要结合解锁阈值判断单位是否可见。
+- **漏测点：**研究记录曾引用 JADX 伪代码结论，未核对 Smali 条件跳转和最终调用；不同地图静态审计因此可能相互矛盾。
+- **防回归：**当反编译伪代码出现空块、标记行为与现有 TDM/网页实体工厂冲突，或结果取决于 `fromLoadGame`/解锁状态时，沿着 DEX/Smali 条件分支追到单位创建、活动状态和 `isUnlocked()`；测试新局、读档和不同解锁快照下的最终 `ScenarioContent.units`，不以单个伪代码片段闭环。
+
 ## 车马分叉必须复刻 APK 的坐标差移动
 
 **状态：**核心移动向量已按 APK 更新；完整波次 seed 6 Wave 1 的岔口时序有回归测试，五张正式关卡的岔口矩阵通过。Fort Kaboom Wave 3 的“wagon 在 `(9,3)`、马在 `(13,4)`”曾在改变前序波次请求的隔离会话中被记录，但该随机位置前置条件不稳定，已移除对应测试；因此不再把它作为可重复覆盖。尚未记录用户当时运行的确切随机种子/帧，也没有 APK 实际运行截图，视觉逐帧等同性仍未核实。
@@ -177,6 +184,8 @@ M39 又重现了同一测试基线遗漏：Level 38 接入目录后，首轮完�
 - **根因与漏测：**`campaignMenuOverviewScreen()`、`campaignMenuLevelScreen()`、`renderStatus()`、`isOfficialOregonMusicSession()` 和 `replaceSession()` 是彼此独立的消费点。Fort Echo 的 builder、路线、波次、进度规则测试只覆盖内容层，因此无法发现网页入口仍缺少 level 24 分支；此前 Oregon E2E 又把关卡 24 预期为未实现。
 - **修复与防回归：**为 Fort Echo 补齐菜单双语标题/简介、map27 预览 builder、战斗说明、Oregon 地区标签、档案快照驱动的场景重建，以及复用 Oregon 曲目的识别分支。`t63-oregon-04-integration.spec.ts` 从真实菜单路径检查 Free Play 可玩数量、map27 关卡图与缩略图尺寸、双语文案、Fort Echo 的地区/关卡上下文及首波对白头像。测试拦截媒体 `load()` 记录环境音乐资源地址；音效保持关闭，不加载或播放声音。
 - **避免重复：**新增关卡不能以“目录和 Progress 已登记”作为 UI 集成完成标准。逐项搜索消费 `CampaignCatalog` / `officialCampaignStages` 的页面路由、标题/说明、缩略图 builder、HUD 分类、场景重建、音乐和 replay 工厂；至少从菜单实际进入新关卡，并验证预览身份、开局 ID/地区/波次。目录已有静态地图图并不能证明预览使用了正确的 `ScenarioContent`。
+- **Reno Level 43 复现：**阶段目录已注册 `campaign-nevada-03`，选关按钮和标题都能显示 Reno，但 `campaignMenuOverviewScreen()` 的内容工厂链在 Level 42 后直接兜底为 Oregon 07。第一次 Playwright 实测看到标题 Reno、缩略图 `data-scenario-id="campaign-oregon-07"`；这是页面内容分派遗漏，和 APK 数据、Level 43 stage 注册无关。补入 Reno 工厂分支后，Free Play 与正式入口都断言预览 scenario ID、map46、美术文案和第一波对白；另以回放导入测试覆盖 Salesman 两档 snapshot 和未知版本拒绝。检查到应对：新关页面必须同时断言目录标题与实际预览 `ScenarioContent.id`，单看可见标题不能证明地图内容正确。
+- **Reno 场景图片预载复核：**页面接线后复查 `assetNames`，发现它只列入 Reno 对话头像，未将 Reno 的地图层、装饰和单位资源交给 `collectScenarioImageAssetNames()`。共享图集或运行时画面恰好可用不能证明这个关卡的离线启动预载完整。将 Salesman 已解锁的 Reno 场景加入收集输入，并在 `nevada-03-presentation.test.ts` 检查来源接线及场景引用资源均有本地文件。新增关卡要分别核对对白头像预载和整份 ScenarioContent 图像预载。
 - **Ghost Town 再次验证：**G4-B 已接通目录、菜单和新局，但对白选择、Dakota 音乐识别、头像预载及 replay snapshot factory 仍是 `main.ts` / `bootstrap/browser.ts` 中互不自动联动的消费者。G4-C 接入后，`dakota-05-campaign-presentation.test.ts` 检查对白、音乐和预载路由，`dakota-05-replay-content.test.ts` 比较16种录制解锁快照与导入场景单位；t74 E2E 从菜单验证首段对白、头像实际加载和 HUD 地区/关卡上下文。新关验收应使用消费点矩阵逐项关单，不能把“菜单可进”推及到其他页面消费者。
 - **Ice Rocks G4-B/G4-C 的 E2E 断言：**首次 Playwright 断言用了不存在的 `data-testid="scene-title"`；`game-page-template.ts` 实际提供的是 `id="scene-title"`。失败上下文已显示 Level 36 的战斗标题，故这次是测试定位器错误，不是开局失败。改用 `#scene-title` 后 t75 两项通过。G4-C 又在保持中文界面启动后断言英文标题和英文波次状态；页面实际已正确本地化，测试改为匹配当前语言后通过。新断言应先查模板和既有稳定 selector，并按当前语言状态写期望；失败时查看快照，不能只根据 locator/文本不匹配认定产品行为失败。首次快照还显示 Dakota HUD 地区回退为 `NEW MEXICO`，这是实际待修接线；G4-C 已补入 `dakota06CampaignId`，并由正式/自由 E2E 验证 Dakota/达科他地区与 Level 36 上下文。
 - **Frost Station G4-B 复现：**identity、内容版本、builder、正式阶段和菜单预览都已注册，但真实菜单点击后旧场景仍保留并显示“无法打开关卡”。根因是 `main.ts` 的 `replaceSession()` 仍维护一份独立的关卡 ID 列表，遗漏了 `campaign-dakota-07`；builder 与直接 `GameSession` 测试绕过了这个消费点。将 Level 37 加入档案驱动的 browser-game 分支后，t77 从真实 Free Play/正式菜单都能进入。本例再次验证：注册目录和内容工厂不等于接通生产开局路径，必须用真实菜单入口测到 `replaceSession()`。
@@ -826,8 +835,33 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **漏测点：**初步计划和旧摘要没有与本关参数数组、TDM 字节及 Smali 调用顺序做独立交叉核验；把相邻关卡或已生成摘要当作当前地图事实。
 - **防回归：**每关单独建立 `campaign level ↔ TDM index ↔ 参数数组 index ↔ wave 分支` 映射；参数从目标 index 读取，地图对象从目标 TDM 计数，波次按 Smali 调用实际顺序还原寄存器。旧摘要仅作为检索线索，不能覆盖 APK 原始数据。未知参数语义继续标未知，不因非零字段或相邻地图对象推断玩法。统计波次数时只数目标 level 条件分支内的调用，并分别计数 `newWave`、`addToWave` 和玩家池动作；M31-C2 初稿沿用此前提取摘要中的23次请求数，直接核对 map33 的 Smali 分支后确认是20次 `addToWave` 与2次池动作，已在实现前更正。
 - **相邻关卡参数复核：**Loot Lakes 实施前，初步上下文摘要把 map33（`level == 30`）与 map34（`level == 31`）的玩家池上限串成同一组。REA 对完整 `GameDesignWaves.setWaves` 条件分支确认：map33 为 `[6,6,6,6]`，map34 为 `[2,2,0,0]`；两关清空库存的 `SET` 调用相同，但 `SET_MAX` 参数不同。该草稿错误在改代码前被发现，M31 实现、审计和测试没有缺陷。后续引用历史摘要时必须回到准确的 level 条件分支，不能因为调用结构相似就复用邻关参数。
+- **Reno 未知字段不能被计划文案升级为已证实语义：**Level 43 原始参数索引 5 的值 `30000` 曾在计划中被描述为“精彩击杀时间阈值”；已有 Level 12、20、23、25、26、29 等静态审计均指出 `awesomeMessageMin` 尚无已确认消费者，而共享网页规则只使用索引 6 的 `awesomeMessageUnit=5` 作为敌人类型阈值。发现错误后将 Reno 计划改为保留原始 `30000`、不添加时间行为，仅接入有证据的阈值 `5`。此类误判来自计划摘要把字段名当作行为证据，而不是 APK 反编译本身；实现前须对照目标关卡原始值、字段消费者和现存未知项，不能因一个值可命名就声称其运行语义已确认。
 - **Dakota 地区贴图必须覆盖首关：**Loot Lakes（全局关卡31）在 Dakota LevelPack 中仍使用普通树和岩石，而同包后续关卡与 Snow Town 已切换雪地资源。APK `Dakota.getFirstLevelIdPack()` 返回31，`loadIngameImagesPack()` 在 LevelPack 层把雪地树/岩石 A/B 写入通用缓存槽；Loot Lakes 的 TDM 含 raw 69/70/71。遗漏原因是早先只把目录从 Dakota 第2关起命名为 `dakota-02`，雪地图集测试也从这些文件名开始，没有把旧命名 `oregon-11` 的 Dakota 首关纳入覆盖矩阵。现已将 Loot Lakes 的三个 marker 改用雪地资源，并把区域首关加入 `dakota-snow-biome-assets.test.ts`；`oregon-11-map-entities.test.ts` 继续核对坐标和碰撞不变。以后按 APK LevelPack 的起始关卡及资源替换调用范围确定区域资源覆盖，不按 TypeScript 模块前缀或新增地图名称缩小范围；若旧模块名与地区目录不一致，测试清单应同时记录全局关卡号、区域序号和地图文件号。
 - **单个对象行必须与 TDM 频次和坐标表闭合：**Six Grandfathers 的静态审计表误记 raw `109@(13,1)` 为活动 Grandpa；同一报告的 raw marker 频次表并没有 `109`，且该坐标的 TDM 实际为 raw `32`。APK TDM fixture 与派生网格一致，错误发生在报告转录/汇总，没有证据表明 DEX 对象构造分析错误。M33-C 测试在实现前发现矛盾，现已删除虚构对象。新地图审计的每个对象行必须同时满足：目标 TDM 的 marker 频次、全部坐标、对象构造/activity 分支三者一致；汇总频次和原始字节要能反向覆盖表格的每一行。
+
+## 新正式关卡接入后要刷新全局目录断言和路线交叉清单
+
+- **状态：**Reno Level 43 的目录与路线交叉定向测试已修复；完整 `CI=1` `test:ci` 的1533项单测及222项 E2E 均通过。
+- **表现：**第一次完整单测在 Reno 正式登记后发现 `apache-valley.test.ts` 仍期待旧的最后一关清单，`nevada-01-formal.test.ts` 把 Level 41/42 当成数组末两项，`official-transport-route-intersections.test.ts` 则没有包含 Reno 的同波次车辆路线交叉。生产目录中 Level 41、42、43 的编号和依赖关系正确。
+- **根因：**这些测试维护了完整目录或地图交叉的显式期望；新增关卡时只更新了主要 Progress 快照和部分固定数量断言，没有检索所有测试中的尾部顺序及路线覆盖清单。不是战役目录或 Reno 路线规则的运行缺陷。
+- **修复与验证：**更新 Apache Valley 的完整依赖清单，断言正式目录尾部依次是 Labyrinth Gulch 41、Bombington 42、Reno 43，并将 Reno 按独立路线展开和官方波次数据计算出的 6 组车辆交叉逐项加入清单；未改动生产路线。三个定向单测全部通过。
+- **防回归：**新增正式关卡时，除了搜索固定阶段计数，还要检索 `officialCampaignStages` 的完整期望、`.at(-1)`/尾部位置断言、正式依赖快照、地图交叉/路径清单及所有跨关卡矩阵。路线交叉测试应重新从 TDM 路线和波次请求数据推导期望，不通过删除新发现项或改路线来使旧测试变绿。
+
+## 合成关卡测试裁剪时必须保留场景契约
+
+- **状态：**Reno 相关桥面与车辆路线定向检查及完整 `CI=1` `test:ci` 均通过。
+- **表现：**全图桥面扫描和 Reno wagon-route-matrix 在建立临时 `ScenarioContent` 时触发 `scenario-unavailable`。桥面测试复制了地图里的 Casino decoration，却只放入测试枪手，也没有 Gambler wager rules；路线测试为避免防御单位过早击杀敌车而清空全部单位，却保留了 Casino、Gambler 定义和配对校验。Reno 正式场景本身可正常启动，失败发生在测试合成场景初始化。
+- **根因：**`resolveGamblerCasinoCells()` 在 `GameSession.open()` 时要求 Casino、activity 5 Gambler 和奖池规则保持配对。测试把不相关的单位裁掉时，没有先识别这个跨对象不变量，导致运动规则尚未运行就被场景入口拒绝。
+- **修复与验证：**桥面探针在合成 map decorations 中移除 Casino，但仍使用源地图全部 decorations 计算候选桥格及静态碰撞排除；车辆路线隔离仅移除正式防御单位，保留 Gambler 与其 Casino 配对。桥面全图测试通过；Level 43 的8条 covered-wagon/stagecoach 路线测试全部通过。没有放宽生产场景校验，也没有改变 Reno 内容。
+- **防回归：**裁剪正式场景建立测试夹具时，先列出 `ScenarioContent` 的跨字段约束（如 Casino/Gambler、Dynamite 标记、玩家池建筑模板），只移除待测规则真正无关的实体；运动测试仍要保留有效会话必需的对象。若要排除对象，说明它们是否会影响目标轨迹，并保留初始化契约。
+
+## 本地完整 Playwright 应使用串行 CI 配置
+
+- **状态：**Reno 批次使用单 worker 完整检查通过；初次默认并发失败没有造成产品代码改动。
+- **表现：**本地未设置 `CI=1` 运行 `pnpm run test:ci` 时，TypeScript、1533 项单测和构建通过，但222项 E2E 中仅159项通过、63项超时或失败，主要表现为页面 load、导航和控件等待超时。失败日志报告累计测试耗时2.6小时。
+- **根因与边界：**`playwright.config.ts` 明确在 `CI` 环境下设 `workers: 1`，本地未设置该变量时使用 Playwright 默认并发。结合大批页面加载超时，以及同一批在单 worker 下全通过，资源竞争是有证据支持的原因；不应把第一次失败写成产品功能缺陷，也不把一次单例通过当作整批验收。
+- **修复与验证：**没有改超时、测试断言或应用代码。曾超时的轻量设置用例在 `CI=1` 单 worker 下通过；随后 `CI=1 PLAYWRIGHT_PORT=43873 pnpm run test:ci` 通过全部1533项单测、构建和222项 E2E。
+- **防回归：**在本机执行完整 `test:ci` 时显式设置 `CI=1` 并选择独立 `PLAYWRIGHT_PORT`，让 Playwright 使用已配置的单 worker。若串行完整运行仍失败，再按单条错误现场诊断，不延长 timeout、删除断言或仅用少数 E2E 代替整套结果。
 
 
 - **玩家池动作的 wave 与 action 参数要追到消费端：**Wayne Waters 的两个 addActionForSpawnPool 调用都指定 wave 1；第一个 action 1 表示 SET，第二个 action 3 表示 SET_MAX。初稿曾把第二个调用的 action 值误当成发生波次。复核时应从方法签名、字段写入和 performActionsForWave 消费逻辑确认参数顺序，不按数值或调用位置推测。
@@ -864,6 +898,15 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **根因与证据：**APK 的玩家池动作写入独立的37槽计数数组；单位模板和地图生成点则由实际可用的单位/建筑决定。`performActionsForWave()` 按原始 slot 应用动作，`SpawnPoolManager` 后续只会从实际定义的单位模板和匹配地点中派发。M39 静态审计确认两条 Wave 1 动作分别把四槽清零并设为3；TDM 仅有 Saloon raw112、Fort raw113，没有 Tipi raw114。
 - **修正与防回归：**动作校验改为验证 raw slot 位于0–36且同一全表动作不重复，不再要求每个有效槽都拥有本图模板。Wayne Waters 保留四槽的原始动作值，但只定义 Gunslinger/Mexican/Cannon 模板与 Saloon/Fort 生成点；不创建 Indian 模板、Tipi 或虚构出生位置。`dakota-08-campaign-rules.test.ts` 检查四槽动作状态、实际模板和建筑；`campaign-unit-pool.test.ts` 验证无模板槽位可保留计数而不会创造派发单位。
 - **根因分类：**这是网页数据契约把“原始计数槽”和“本图可派发模板”过度绑定，不是 APK 反解析遗漏。新增地图前先比较原始动作数组与可用生成对象；空槽/无来源槽仍可保留原始状态，但不能据此创造场景实体。
+
+## 敌军路线与我方移动碰撞必须分开验证
+
+- **表现与复现：**Reno 的 APK 路线沿 raw `32` 道路及 raw `80/88` 桥面经过。最初的我方碰撞探针也从 raw `32` 开始，但玩家背景碰撞会拦住该道路格，探针没有移动到目标休眠单位附近。
+- **根因与证据：**敌军沿 TDM 路线标记与道路/桥面移动；我方单位使用背景可走区域和对象碰撞框，两者是独立规则。raw `32` 被网页 `BACKGROUND_BLOCKING_TILES` 阻挡，并不意味着敌军路线错误。初版探针只检查最终坐标，没有先确认玩家确实离开起点，因此“没到休眠单位”既可能是目标对象碰撞，也可能是起点本身不可走。
+- **漏测点：**测试把敌军可经过的路线格误用作我方移动起点，也没有断言起点到障碍之间发生了真实位移。
+- **修复与验证：**将探针起点改为已确认可走的 raw `0` 田地格 `(20,12)`，目标设为其北侧休眠 Pyromaniac `(20,15)`；推进真实 `GameSession` 后，按双方碰撞框确认玩家到达障碍边缘并停下。另用独立于生产路线 helper 的 TDM 图核对 18 条完整敌军路径、85 条有向边及每条中间格的 raw `32/80/88` 编码。Reno 路线/实体与地图定向检查共 6 项、TypeScript 检查通过。
+- **防回归：**每关分别验证敌军 TDM 路线与我方可走区域/对象碰撞。移动探针必须先断言起点可走且玩家发生位移，再断言目标碰撞边界；不能用敌军路线可通行来推断我方单位也能走该格，也不能把未移动误记为障碍物正确阻挡。
+- **根因分类：**这是网页测试夹具混淆两种移动规则，不是 APK 路线反解析错误，也不是 Reno 对象碰撞实现缺失。
 
 ## 新关卡集成的共享断言与启动预载
 

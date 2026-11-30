@@ -138,7 +138,9 @@ test('every rendered bridge span on every official map keeps player movement ins
             tileSize: sourceMap.tileSize,
             background: sourceMap.background,
             streets: sourceMap.streets,
-            decorations: sourceDecorations,
+            // The bridge-only synthetic session has no Gambler unit/rules;
+            // Casino pairing remains covered by the official scenario tests.
+            decorations: sourceDecorations.filter(({ asset }) => asset !== 'b_3x2_casino'),
             ...(sourceMap.backgroundCollisionCodes
               ? { backgroundCollisionCodes: sourceMap.backgroundCollisionCodes }
               : {}),

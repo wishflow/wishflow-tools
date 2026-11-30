@@ -9,7 +9,7 @@ import { officialCampaignStages } from '../src/content/official-campaign';
 import { createProgress } from '../src/progress';
 import { createMemoryProfileRepository } from '../src/progress/memory-profile-repository';
 
-test('Bombington is formal Level 42 after Labyrinth Gulch and level 43 stays unimplemented', async () => {
+test('Bombington is formal Level 42 after Labyrinth Gulch and unlocks Reno', async () => {
   const stage = officialCampaignStages.find(({ scenarioId }) => scenarioId === nevada02CampaignId);
   assert.deepEqual(stage, {
     scenarioId: nevada02CampaignId,
@@ -18,7 +18,7 @@ test('Bombington is formal Level 42 after Labyrinth Gulch and level 43 stays uni
     globalLevel: 42,
     requiresCompletedScenarioIds: [nevada01CampaignId],
   });
-  assert.equal(officialCampaignStages.length, 42);
+  assert.equal(officialCampaignStages.length, 43);
   assert.deepEqual(stage?.title, {
     en: `${bombingtonCampaignCopy.title.en} · Level 42`,
     zh: `${bombingtonCampaignCopy.title.zh} · 第 42 关`,
@@ -61,7 +61,8 @@ test('Bombington is formal Level 42 after Labyrinth Gulch and level 43 stays uni
     highScoreCandidate: 2_000,
   });
   assert.equal(campaignLevelState(42, await progress.loadCampaign()), 'completed');
-  assert.equal(campaignLevelState(43, await progress.loadCampaign()), 'unimplemented');
+  assert.equal(campaignLevelState(43, await progress.loadCampaign()), 'available');
+  assert.equal(campaignLevelState(44, await progress.loadCampaign()), 'locked');
 });
 
 test('Bombington opens in Free Play at all three difficulties', async () => {
@@ -90,7 +91,7 @@ test('Bombington opens in Free Play at all three difficulties', async () => {
   }
 });
 
-test('Bombington Free Play never settles profile data while formal victory unlocks only level 43 as unimplemented', async () => {
+test('Bombington Free Play never settles profile data while formal victory unlocks Reno', async () => {
   const repository = createMemoryProfileRepository({
     completedScenarios: [nevada01CampaignId],
     highScores: { [nevada01CampaignId]: 4_200 },
@@ -125,5 +126,5 @@ test('Bombington Free Play never settles profile data while formal victory unloc
   assert.equal(saved.status, 'saved');
   assert.ok(saved.profile.completedScenarios.includes(nevada02CampaignId));
   assert.equal(saved.profile.highScores[nevada02CampaignId], 8_000);
-  assert.equal(campaignLevelState(43, await progress.loadCampaign()), 'unimplemented');
+  assert.equal(campaignLevelState(43, await progress.loadCampaign()), 'available');
 });
