@@ -841,7 +841,7 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 
 ## 新正式关卡接入后要刷新全局目录断言和路线交叉清单
 
-- **状态：**Reno Level 43 的目录与路线交叉定向测试已修复并通过；批次全量检查尚未结束。
+- **状态：**Reno Level 43 的目录与路线交叉定向测试已修复；完整 `CI=1` `test:ci` 的1533项单测及222项 E2E 均通过。
 - **表现：**第一次完整单测在 Reno 正式登记后发现 `apache-valley.test.ts` 仍期待旧的最后一关清单，`nevada-01-formal.test.ts` 把 Level 41/42 当成数组末两项，`official-transport-route-intersections.test.ts` 则没有包含 Reno 的同波次车辆路线交叉。生产目录中 Level 41、42、43 的编号和依赖关系正确。
 - **根因：**这些测试维护了完整目录或地图交叉的显式期望；新增关卡时只更新了主要 Progress 快照和部分固定数量断言，没有检索所有测试中的尾部顺序及路线覆盖清单。不是战役目录或 Reno 路线规则的运行缺陷。
 - **修复与验证：**更新 Apache Valley 的完整依赖清单，断言正式目录尾部依次是 Labyrinth Gulch 41、Bombington 42、Reno 43，并将 Reno 按独立路线展开和官方波次数据计算出的 6 组车辆交叉逐项加入清单；未改动生产路线。三个定向单测全部通过。
@@ -849,11 +849,19 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 
 ## 合成关卡测试裁剪时必须保留场景契约
 
-- **状态：**Reno 相关桥面与车辆路线定向检查已修复并通过；完整 `test:ci` 尚未重跑。
+- **状态：**Reno 相关桥面与车辆路线定向检查及完整 `CI=1` `test:ci` 均通过。
 - **表现：**全图桥面扫描和 Reno wagon-route-matrix 在建立临时 `ScenarioContent` 时触发 `scenario-unavailable`。桥面测试复制了地图里的 Casino decoration，却只放入测试枪手，也没有 Gambler wager rules；路线测试为避免防御单位过早击杀敌车而清空全部单位，却保留了 Casino、Gambler 定义和配对校验。Reno 正式场景本身可正常启动，失败发生在测试合成场景初始化。
 - **根因：**`resolveGamblerCasinoCells()` 在 `GameSession.open()` 时要求 Casino、activity 5 Gambler 和奖池规则保持配对。测试把不相关的单位裁掉时，没有先识别这个跨对象不变量，导致运动规则尚未运行就被场景入口拒绝。
 - **修复与验证：**桥面探针在合成 map decorations 中移除 Casino，但仍使用源地图全部 decorations 计算候选桥格及静态碰撞排除；车辆路线隔离仅移除正式防御单位，保留 Gambler 与其 Casino 配对。桥面全图测试通过；Level 43 的8条 covered-wagon/stagecoach 路线测试全部通过。没有放宽生产场景校验，也没有改变 Reno 内容。
 - **防回归：**裁剪正式场景建立测试夹具时，先列出 `ScenarioContent` 的跨字段约束（如 Casino/Gambler、Dynamite 标记、玩家池建筑模板），只移除待测规则真正无关的实体；运动测试仍要保留有效会话必需的对象。若要排除对象，说明它们是否会影响目标轨迹，并保留初始化契约。
+
+## 本地完整 Playwright 应使用串行 CI 配置
+
+- **状态：**Reno 批次使用单 worker 完整检查通过；初次默认并发失败没有造成产品代码改动。
+- **表现：**本地未设置 `CI=1` 运行 `pnpm run test:ci` 时，TypeScript、1533 项单测和构建通过，但222项 E2E 中仅159项通过、63项超时或失败，主要表现为页面 load、导航和控件等待超时。失败日志报告累计测试耗时2.6小时。
+- **根因与边界：**`playwright.config.ts` 明确在 `CI` 环境下设 `workers: 1`，本地未设置该变量时使用 Playwright 默认并发。结合大批页面加载超时，以及同一批在单 worker 下全通过，资源竞争是有证据支持的原因；不应把第一次失败写成产品功能缺陷，也不把一次单例通过当作整批验收。
+- **修复与验证：**没有改超时、测试断言或应用代码。曾超时的轻量设置用例在 `CI=1` 单 worker 下通过；随后 `CI=1 PLAYWRIGHT_PORT=43873 pnpm run test:ci` 通过全部1533项单测、构建和222项 E2E。
+- **防回归：**在本机执行完整 `test:ci` 时显式设置 `CI=1` 并选择独立 `PLAYWRIGHT_PORT`，让 Playwright 使用已配置的单 worker。若串行完整运行仍失败，再按单条错误现场诊断，不延长 timeout、删除断言或仅用少数 E2E 代替整套结果。
 
 
 - **玩家池动作的 wave 与 action 参数要追到消费端：**Wayne Waters 的两个 addActionForSpawnPool 调用都指定 wave 1；第一个 action 1 表示 SET，第二个 action 3 表示 SET_MAX。初稿曾把第二个调用的 action 值误当成发生波次。复核时应从方法签名、字段写入和 performActionsForWave 消费逻辑确认参数顺序，不按数值或调用位置推测。
