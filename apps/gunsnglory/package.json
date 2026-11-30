@@ -7,7 +7,7 @@
     "build": "pnpm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "test:unit": "node --import tsx --test tests/*.test.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "node --import=tsx ./node_modules/@playwright/test/cli.js test",
     "test:ci": "pnpm run typecheck && pnpm run test:unit && pnpm run build && pnpm run test:e2e",
     "simulate:batch": "tsx src/cli/run-batch.ts"
   },

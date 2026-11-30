@@ -25,6 +25,7 @@ import {
   dakota08LevelThirtyEightCampaignContent,
   dakota09LevelThirtyNineCampaignContent,
   dakota10LevelFortyCampaignContent,
+  nevada04LevelFortyFourCampaignContent,
   fortKaboomLevelThreeContent,
   luckyLakeLevelSevenCampaignContent,
   lostCityLevelTenCampaignContent,
@@ -416,6 +417,12 @@ test('binds the full Cow Gulch battle to a distinct official level-one identity'
     title: { en: 'Reno · Level 43', zh: '雷诺 · 第 43 关' },
     globalLevel: 43,
     requiresCompletedScenarioIds: ['campaign-nevada-02'],
+  }, {
+    scenarioId: nevada04LevelFortyFourCampaignContent.id,
+    contentVersion: nevada04LevelFortyFourCampaignContent.contentVersion,
+    title: { en: 'Hoover Valley · Level 44', zh: '胡佛谷 · 第 44 关' },
+    globalLevel: 44,
+    requiresCompletedScenarioIds: ['campaign-nevada-03'],
   }]);
 });
 

@@ -36,7 +36,7 @@ test('Reno is formal Nevada Level 43 after Bombington and remains locked until L
     globalLevel: 43,
     requiresCompletedScenarioIds: [nevada02CampaignId],
   });
-  assert.equal(officialCampaignStages.length, 43);
+  assert.equal(officialCampaignStages.length, 44);
   assert.deepEqual(campaignCatalog.find(({ level }) => level === 43), {
     level: 43,
     regionId: 'nevada',

@@ -127,10 +127,14 @@ import { nevada02CampaignId } from './nevada-02-identity';
 import { createNevada03CampaignContent } from './nevada-03-campaign';
 import { nevada03CampaignCopy } from './nevada-03-campaign-copy';
 import { nevada03CampaignId } from './nevada-03-identity';
+import { createNevada04CampaignContent } from './nevada-04-campaign';
+import { nevada04CampaignCopy } from './nevada-04-campaign-copy';
+import { nevada04CampaignId } from './nevada-04-identity';
 
 export { nevada01LevelFortyOneCampaignContent };
 export const bombingtonLevelFortyTwoCampaignContent = createBombingtonCampaignContent();
 export const nevada03LevelFortyThreeCampaignContent = createNevada03CampaignContent();
+export const nevada04LevelFortyFourCampaignContent = createNevada04CampaignContent();
 
 /** Stable production identity for the fully implemented original Cow Gulch level. */
 export const cowGulchLevelOneContent = {
@@ -512,4 +516,13 @@ export const officialCampaignStages: readonly CampaignStageDefinition[] = Object
   },
   globalLevel: 43,
   requiresCompletedScenarioIds: [nevada02CampaignId],
+}, {
+  scenarioId: nevada04CampaignId,
+  contentVersion: nevada04LevelFortyFourCampaignContent.contentVersion!,
+  title: {
+    en: `${nevada04CampaignCopy.title.en} · Level 44`,
+    zh: `${nevada04CampaignCopy.title.zh} · 第 44 关`,
+  },
+  globalLevel: 44,
+  requiresCompletedScenarioIds: [nevada03CampaignId],
 }]);
