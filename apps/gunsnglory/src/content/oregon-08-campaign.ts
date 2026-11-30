@@ -18,12 +18,15 @@ import {
 import { oregon08CampaignId } from './oregon-08-identity';
 import { createOregon08MapContent } from './oregon-08-map-entities';
 import { oregon08CampaignUnitPool } from './oregon-08-unit-pool';
-import { mississippiUnitUnlocked } from './mississippi-unit-unlocks';
+import { mississippiUnitUnlocked, type MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Colt City from current profile completions or a replay's recorded snapshot. */
-export function createOregon08CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createOregon08CampaignContentFromSnapshot(oregon08CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createOregon08CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 28 },
+): ScenarioContent {
+  return createOregon08CampaignContentFromSnapshot(oregon08CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 /** Rebuilds map units, Casino/Gambler visibility, and prize templates from one canonical snapshot. */

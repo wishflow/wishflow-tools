@@ -15,18 +15,25 @@ import { oregon06CampaignId } from './oregon-06-identity';
 import { createOregon06Dynamite } from './oregon-06-dynamite';
 import { createOregon06MapContent } from './oregon-06-map-entities';
 import { oregon06CampaignUnitPool } from './oregon-06-unit-pool';
-import { mississippiUnitUnlocked, mississippiUnitUnlockSnapshotFor } from './mississippi-unit-unlocks';
+import {
+  mississippiUnitUnlocked,
+  mississippiUnitUnlockSnapshotFor,
+  type MississippiUnitUnlockContext,
+} from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Columbia River from the current profile or the recorded replay snapshot. */
-export function createOregon06CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+export function createOregon06CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 26 },
+): ScenarioContent {
+  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
   const isUnitUnlocked = (unitTypeId: CampaignMapUnitTypeId) => mississippiUnitUnlocked(unitTypeId, unlockSnapshot);
   const { units, scene } = createOregon06MapContent(isUnitUnlocked);
 
   return {
     id: oregon06CampaignId,
-    contentVersion: oregon06CampaignContentVersionFor(completedScenarioIds),
+    contentVersion: oregon06CampaignContentVersionFor(completedScenarioIds, context),
     formalSettlementSupported: true,
     title: oregon06CampaignCopy.title,
     map: scene,

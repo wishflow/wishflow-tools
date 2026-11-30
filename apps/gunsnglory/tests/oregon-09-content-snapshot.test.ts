@@ -80,6 +80,7 @@ test('Snake River builder reconstructs every unit and Dynamite unlock combinatio
 
 test('Snake River profile builder and replay parser use complete canonical unlock snapshots', () => {
   const snapshot = snapshotForMask(0b1_1011);
+  snapshot.unitUnlocks.globalLevel = 29;
   const completedScenarioIds = [
     ...completedScenarioIdsForMississippiUnitUnlockSnapshot(snapshot.unitUnlocks),
     ...(snapshot.dynamiteUnlocked ? ['campaign-mississippi-10'] : []),

@@ -696,42 +696,66 @@ export function createBrowserGameForOregon01Replay(contentVersion: string | unde
       activity4HireBehavior: 'filter-all' as const,
     }
     : undefined;
-  return createBrowserGame(parsed.completedScenarioIds, legacyReplay);
+  return createBrowserGame([], legacyReplay, undefined, {
+    [oregon01CampaignId]: createOregon01CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Cashcow's recorded global hire unlocks. */
 export function createBrowserGameForOregon02Replay(contentVersion: string | undefined) {
   const parsed = parseOregon02ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon02CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon02CampaignId]: createOregon02CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Chinook Woods' recorded global hire unlocks. */
 export function createBrowserGameForOregon03Replay(contentVersion: string | undefined) {
   const parsed = parseOregon03ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon03CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon03CampaignId]: createOregon03CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Fort Echo's recorded global hire unlock snapshot. */
 export function createBrowserGameForOregon04Replay(contentVersion: string | undefined) {
   const parsed = parseOregon04ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon04CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon04CampaignId]: createOregon04CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Dynamite Plains' recorded unit and Dynamite unlock snapshots. */
 export function createBrowserGameForOregon05Replay(contentVersion: string | undefined) {
   const parsed = parseOregon05ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon05CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon05CampaignId]: createOregon05CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Columbia River's recorded unit and Dynamite unlock snapshots. */
 export function createBrowserGameForOregon06Replay(contentVersion: string | undefined) {
   const parsed = parseOregon06ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon06CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon06CampaignId]: createOregon06CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import rebuilds Mount Hood from its recorded unlock snapshot, not the current profile. */

@@ -2,6 +2,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 
@@ -16,16 +17,20 @@ function contentVersionForSnapshot(snapshot: Oregon08CampaignUnlockSnapshot): st
 /** Captures every global unit milestone that changes Colt City's map or Gambler prizes. */
 export function oregon08CampaignUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 28 },
 ): Oregon08CampaignUnlockSnapshot {
-  return mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+  return mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
 }
 
 export function oregon08CampaignContentVersionForSnapshot(snapshot: Oregon08CampaignUnlockSnapshot): string {
   return contentVersionForSnapshot(snapshot);
 }
 
-export function oregon08CampaignContentVersionFor(completedScenarioIds: readonly string[]): string {
-  return contentVersionForSnapshot(oregon08CampaignUnlockSnapshotFor(completedScenarioIds));
+export function oregon08CampaignContentVersionFor(
+  completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 28 },
+): string {
+  return contentVersionForSnapshot(oregon08CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export interface Oregon08ReplayContentVersion {

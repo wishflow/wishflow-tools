@@ -10,6 +10,10 @@ export interface MississippiUnitUnlockSnapshot {
   globalLevel?: number;
 }
 
+export interface MississippiUnitUnlockContext {
+  globalLevel?: number;
+}
+
 const unitAvailabilityLevel: Partial<Record<CampaignMapUnitTypeId, number>> = {
   5: 31,
   6: 21,

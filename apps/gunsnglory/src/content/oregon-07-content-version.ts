@@ -3,6 +3,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 
@@ -21,9 +22,10 @@ function contentVersionForSnapshot(snapshot: Oregon07CampaignUnlockSnapshot): st
 /** Captures every profile unlock that changes Mount Hood's initial content. */
 export function oregon07CampaignUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 27 },
 ): Oregon07CampaignUnlockSnapshot {
   return {
-    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
@@ -33,8 +35,11 @@ export function oregon07CampaignContentVersionForSnapshot(snapshot: Oregon07Camp
   return contentVersionForSnapshot(snapshot);
 }
 
-export function oregon07CampaignContentVersionFor(completedScenarioIds: readonly string[]): string {
-  return contentVersionForSnapshot(oregon07CampaignUnlockSnapshotFor(completedScenarioIds));
+export function oregon07CampaignContentVersionFor(
+  completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 27 },
+): string {
+  return contentVersionForSnapshot(oregon07CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export interface Oregon07ReplayContentVersion {
@@ -48,7 +53,7 @@ export function parseOregon07ReplayContentVersion(
   if (contentVersion === undefined) return undefined;
   const prefix = `${oregon07ContentVersionPrefix}-`;
   if (!contentVersion.startsWith(prefix)) return undefined;
-  const suffixMatch = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01])-dynamite([01])$/.exec(
+  const suffixMatch = /^(.+)-dynamite([01])$/.exec(
     contentVersion.slice(prefix.length),
   );
   if (!suffixMatch) return undefined;

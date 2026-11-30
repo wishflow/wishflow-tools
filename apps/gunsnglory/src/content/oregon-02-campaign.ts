@@ -1,6 +1,10 @@
 import type { ScenarioContent } from '../game';
 import map from './oregon-02.json';
-import { mississippiUnitUnlocked, mississippiUnitUnlockSnapshotFor } from './mississippi-unit-unlocks';
+import {
+  mississippiUnitUnlocked,
+  mississippiUnitUnlockSnapshotFor,
+  type MississippiUnitUnlockContext,
+} from './mississippi-unit-unlocks';
 import {
   oregon02CampaignAwesomeEnemyTypeThreshold,
   oregon02BaseEnemy,
@@ -17,14 +21,17 @@ import { createOregon02MapContent } from './oregon-02-map-entities';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Cashcow Canyon from the progress snapshot used to gate its fresh-game hire markers. */
-export function createOregon02CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+export function createOregon02CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 22 },
+): ScenarioContent {
+  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
   const isUnitUnlocked = (unitTypeId: CampaignMapUnitTypeId) => mississippiUnitUnlocked(unitTypeId, unlockSnapshot);
   const { units, scene } = createOregon02MapContent(isUnitUnlocked);
 
   return {
     id: oregon02CampaignId,
-    contentVersion: oregon02CampaignContentVersionFor(completedScenarioIds),
+    contentVersion: oregon02CampaignContentVersionFor(completedScenarioIds, context),
     formalSettlementSupported: true,
     title: oregon02CampaignCopy.title,
     map: scene,

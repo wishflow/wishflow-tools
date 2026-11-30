@@ -8,18 +8,25 @@ import { oregon04CampaignContentVersionFor } from './oregon-04-content-version';
 import { oregon04CampaignId } from './oregon-04-identity';
 import { createOregon04MapContent } from './oregon-04-map-entities';
 import { oregon04CampaignUnitPool } from './oregon-04-unit-pool';
-import { mississippiUnitUnlocked, mississippiUnitUnlockSnapshotFor } from './mississippi-unit-unlocks';
+import {
+  mississippiUnitUnlocked,
+  mississippiUnitUnlockSnapshotFor,
+  type MississippiUnitUnlockContext,
+} from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Fort Echo from the profile or replay snapshot controlling fresh hires. */
-export function createOregon04CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+export function createOregon04CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 24 },
+): ScenarioContent {
+  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
   const isUnitUnlocked = (unitTypeId: CampaignMapUnitTypeId) => mississippiUnitUnlocked(unitTypeId, unlockSnapshot);
   const { units, scene } = createOregon04MapContent(isUnitUnlocked);
 
   return {
     id: oregon04CampaignId,
-    contentVersion: oregon04CampaignContentVersionFor(completedScenarioIds),
+    contentVersion: oregon04CampaignContentVersionFor(completedScenarioIds, context),
     formalSettlementSupported: true,
     title: oregon04CampaignCopy.title,
     map: scene,

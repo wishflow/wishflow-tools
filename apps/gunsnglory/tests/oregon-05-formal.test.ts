@@ -39,7 +39,7 @@ function completedForMask(mask: number): string[] {
 function expectedHireCounts(mask: number) {
   return {
     sniper: mask & 2 ? 1 : 0,
-    grandpa: mask & 1 ? 5 : 0,
+    grandpa: 5,
     pyromaniac: mask & 4 ? 2 : 0,
     salesman: mask & 8 ? 1 : 0,
   };

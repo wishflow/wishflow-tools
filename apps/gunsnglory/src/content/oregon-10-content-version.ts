@@ -3,6 +3,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 
@@ -21,9 +22,10 @@ function contentVersionForSnapshot(snapshot: Oregon10CampaignUnlockSnapshot): st
 /** Captures each profile unlock that changes Lumber Mill Hills' initial map content. */
 export function oregon10CampaignUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 30 },
 ): Oregon10CampaignUnlockSnapshot {
   return {
-    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
@@ -33,8 +35,11 @@ export function oregon10CampaignContentVersionForSnapshot(snapshot: Oregon10Camp
   return contentVersionForSnapshot(snapshot);
 }
 
-export function oregon10CampaignContentVersionFor(completedScenarioIds: readonly string[]): string {
-  return contentVersionForSnapshot(oregon10CampaignUnlockSnapshotFor(completedScenarioIds));
+export function oregon10CampaignContentVersionFor(
+  completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 30 },
+): string {
+  return contentVersionForSnapshot(oregon10CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export interface Oregon10ReplayContentVersion {
@@ -48,7 +53,7 @@ export function parseOregon10ReplayContentVersion(
   if (contentVersion === undefined) return undefined;
   const prefix = `${oregon10ContentVersionPrefix}-`;
   if (!contentVersion.startsWith(prefix)) return undefined;
-  const suffixMatch = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01])-dynamite([01])$/.exec(
+  const suffixMatch = /^(.+)-dynamite([01])$/.exec(
     contentVersion.slice(prefix.length),
   );
   if (!suffixMatch) return undefined;

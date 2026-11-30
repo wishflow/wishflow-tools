@@ -18,12 +18,15 @@ import {
 import { oregon09CampaignId } from './oregon-09-identity';
 import { createOregon09DynamiteFromUnlock } from './oregon-09-dynamite';
 import { createOregon09MapContent } from './oregon-09-map-entities';
-import { mississippiUnitUnlocked } from './mississippi-unit-unlocks';
+import { mississippiUnitUnlocked, type MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Snake River from the current profile's completed-level unlocks. */
-export function createOregon09CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createOregon09CampaignContentFromSnapshot(oregon09CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createOregon09CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 29 },
+): ScenarioContent {
+  return createOregon09CampaignContentFromSnapshot(oregon09CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 /** Rebuilds the exact recorded hire and Dynamite state without consulting another profile. */
