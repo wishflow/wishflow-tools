@@ -991,3 +991,19 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **修复与依据：**row 7 的 raw83 `(12,7)/(13,7)` 与 raw84 `(14,7)/(15,7)` 按 APK 形成一个水平组：两段机车为 type 10/11、activity 5，两节车厢为 type 12、activity 4。网页 builder 复用既有列车 TDM 译码器和统一单位参数，不复制移动规则。raw102/110 由现有最近未用箱配对器处理，九组配对逐项对照 [Bombington 内容审计](bombington-content-audit.md)；Profile 使用全局关卡20/30解锁状态，replay builder 使用已记录的 bool 快照。`bombington-transport.test.ts` 3/3 通过，覆盖 TDM 数量与坐标、实体资源、生产 renderer 贴图/矩形、真实水平组移动、间距、raw87 右端缓冲器、九组配对及锁定/解锁碰撞；TypeScript 检查通过。
 - **测试夹具教训：**列车移动用例第一次在提交 move intent 后直接检查 `view.units.some(moving)` 决定是否推进循环。命令尚未经过 `advance()` 消费，因此 `moving` 仍是 false，循环一次也没执行。修正为先推进一次，再按活动状态迭代；不要用命令提交前的 GameView 判定命令执行后的运动状态。raw110 的 marker 清单是 TDM 行优先顺序，和 trigger→box 配对顺序不是同一数组，测试应分别断言原始对象清单和配对结果，不能要求两者顺序巧合一致。
 - **防回归与边界：**列车测试既要核对静态 group/素材，也要从实际 GameSession 的用户输入开始，推进模拟后验证位移与缓冲器；单看 `ScenarioUnit` 初始数组不能证明能动。生产绘制检查用当前 `GameView` 调用 `drawGame()` 并比较素材键和坐标，不能只检查资产文件存在。M6-C2 只提供 Bombington 的内容 builder；正式关卡、Free Play 与 replay 工厂仍由 M6-D3 接入。没有进行完整战役、Android 动态观察或逐帧像素比较。
+
+## 地图实体的独立渲染样例不能代替正式内容接线
+
+- **状态：**Hoover Valley Level44 蒸汽船已接入正式内容；本地修复和定向检查通过，尚未发布。
+- **表现与复现：**APK TDM `td_map_47.tdm` 的 raw120–123 位于 `(27–30,10)`，已有 `createNevada04SteamerUnits()` 可构造连续四节船。旧 T90 Playwright 测试手工把这四节船拼进合成 `ScenarioContent`，所以生产 renderer 截图能看到船；但用正式 `createBrowserGame(...).open({ scenarioId: 'campaign-nevada-04', mode: 'formal' })` 观察时，初始 `GameView.units` 不含该组。新加入的正式会话断言在修复前得到空数组，明确复现了内容漏接。
+- **根因与证据：**`nevada-04-campaign.ts` 仅将 `createNevada04MapUnits()` 的结果传入正式关卡，没有加入独立的 `createNevada04SteamerUnits()`。构造器测试只证明 helper 输出符合 TDM；旧 T90 把 helper 直接加入自建场景，只证明 renderer 会画这类单位。两者都没有经过正式关卡 builder，导致测试呈现“船已实现”的假象。缺口在正式内容组合点，不在素材、TDM 解码、路线或 renderer。
+- **修复与验证：**正式内容现将四节船与其他 TDM 单位一起构造。新增正式 `GameSession` 位置断言、Level44 水面组移动断言、正式 `drawGame()` 资源/矩形检查；更新端点审计为50组/100方向，并让 T90 从浏览器中的正式关卡构造 `GameView` 再输出地图图像。交通专项 Node 测试230项通过，T90 Playwright 1项通过；截图可在测试报告附件中查看。整批 `CI=1 PLAYWRIGHT_PORT=4198 pnpm run test:ci` 通过类型检查、1,564项单测、生产构建和227项E2E；根目录 `test:catalog` 20项通过，`build:site` 构建六个登记应用成功。当前尚未发布。
+- **此前漏测：**Level44 已在44关自动地图、碰撞及路线矩阵中，因此“所有正式场景都已枚举”容易被误解为地图静态实体也全部接线。正式目录计数并不检查静态 TDM marker 是否都出现在最终 `ScenarioContent.units`；helper 单测和手工合成 renderer fixture 也绕过生产 builder。端点审计虽循环正式关卡，但其预期总数沿用49，未把 TDM 应有的Level44船组数纳入独立期望。
+- **防回归：**每个新关除了单独测试 marker helper，还须从正式 `GameSession` 检查 TDM 声明的火车、蒸汽船和其他静态单位确实存在，位置、组 ID、活动状态与源格相符；移动测试与 renderer 测试均应消费正式会话生成的 `GameView`。可以保留合成 fixture 测边界条件，但不能将它作为正式内容完成证据；正式实体总量应从 TDM 预期和正式会话结果双向核对。
+
+## 菜单自动化通过不能代替原版视觉对照
+
+- **状态：**雇佣、Play 和 Options 页面被用户在发布后指出仍存在视觉布局问题，现重新打开核查；当前尚未认定新的根因或完成修复。
+- **漏测点：**此前检查覆盖了文本、资源加载、元素可见及有限尺寸/语言切换，但没有用同一逻辑画布尺寸截图，对照 APK 中的面板边界、素材锚点、文字列宽、视觉重心和留白。结果把功能存在与响应式无溢出误当成原版视觉匹配。
+- **防回归：**关闭菜单视觉问题前，记录目标页面来源版本、截图视口和 APK 对照依据；分别检查雇佣卡、Play 关卡介绍、Options 面板在 1024×576 逻辑画布、桌面和窄屏下的相对锚点与内容分布，并覆盖中英文文本长度。仅断言 locator 可见、文案正确、图片自然尺寸或 CSS 无溢出，不足以证明布局和原版一致。
+- **边界：**当前先做截图审计与根因定位，未通过审计前不盲目改字号或按视口边缘移动元素，也不将本记录描述为已修复。

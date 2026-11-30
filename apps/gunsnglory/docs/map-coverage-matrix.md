@@ -36,11 +36,11 @@
 
 ## M3-A 交通实体存在性
 
-[正式关卡交通实体清单](map-transport-inventory.md)目前只统计 Level 1–41：其中27关有地图摆放运输单位（48组、238个部件），另14关没有初始 `train-*`/`steamer-*` 组。此统计不能外推到当前44关；Level 42–44 的运输组和波次总量待下一步复算，故 M3-A 尚未完成44关范围的存在性分类。
+[正式关卡交通实体清单](map-transport-inventory.md)现统计 Level 1–44：29关有地图摆放运输单位，共50组、246个部件；44关波次原始请求合计 C/P/G 为 2,123/1,110/460。Hoover Valley 修复前 raw120–123 对应的蒸汽船只在独立构造/合成渲染测试出现，正式 `GameSession` 漏接；目前已接入并有正式场景、移动和生产 renderer 回归。M3-A 已完成44关范围分类。
 
 ## M3-B 现有行为测试覆盖审计
 
-M3-B 的原有行为证据审计、M3-C1/C2 的22组火车与8组蒸汽船短会话、M3-C3/C4 的有界车马分叉/端点/交会检查均按旧清单的 Level 1–41 范围建立。逐组48个 GameSession 移动断言（火车31/31、蒸汽船17/17）不覆盖 Level 42–44。M3-D 的代表性 renderer 检查见下节；这些分类不等于任何地图范围都完成逐帧视觉对照。
+目前50个正式静态运输组均有 GameSession 移动断言（火车32/32、蒸汽船18/18）；Level44 船组已补入正式会话移动及绘制检查。44关的203个马车路线分叉组合有同组跟随短会话覆盖，交会行为动态样本仍仅为原有6组。M3-D 的代表性 renderer 检查见下节；这些分类不等于任何地图范围都完成逐帧视觉对照。
 
 ## M3-D 生产 renderer 代表检查
 
@@ -52,6 +52,7 @@ M3-B 的原有行为证据审计、M3-C1/C2 的22组火车与8组蒸汽船短会
 | Covered wagon、stagecoach、gold transport | Billy Hills Level 5，Wave 1，easy，seed 1；[`official-transport-renderer.test.ts`](../tests/official-transport-renderer.test.ts) frame 732 | 正式 view 中 type 4/5/6 对应资源在目标坐标各有一次绘制调用；两辆 stagecoach 分别与实体匹配 | 不推断所有随机局都会同时出现相同数量或相同位置 |
 | 静态火车 | Railroad Ranch Level 9 的正式初始 view；[`official-static-transport-renderer.test.ts`](../tests/official-static-transport-renderer.test.ts) | 六组横/纵列车的所有部件资源、目标矩形与绘制顺序均匹配；本地浏览器静态地图画面可见火车位于轨道上 | 浏览器截图是网页视觉 smoke；Canvas 自动断言是绘制调用和几何，不是 APK 像素对照 |
 | 静态蒸汽船 | Mississippi Level 11 的正式初始 view；[`official-static-transport-renderer.test.ts`](../tests/official-static-transport-renderer.test.ts) | 蒸汽船组全部部件按最终资源名和目标框绘制；尾段按初始 fine-X 解析为 `steamboat_4c` | 普通 UI 以密码学随机源生成种子，无固定 Fort 帧入口；新浏览器检查未匹配 D1 的 seed 6 帧 |
+| Hoover Valley 蒸汽船 | Level 44 正式初始 `GameView`；[`official-static-transport-renderer.test.ts`](../tests/official-static-transport-renderer.test.ts)、[`t90-hoover-valley-map-render.spec.ts`](../tests/e2e/t90-hoover-valley-map-render.spec.ts) | 正式关卡会话含 TDM raw120–123 派生的四部件组，生产 Canvas 按最终资源键、绘制矩形和 draw order 检查；T90 浏览器图像包含该船 | 不是 APK 同 seed 像素对照，也不是对44张地图逐图目视；修复前的合成样例不能证明正式内容接线 |
 
 正式关卡表格中的“生产画面”仍按实际逐图截图观察填写。上表的代表 renderer 调用不改变其“未逐图核对”状态。Level 42–44 相关自动测试不等于逐图截图观察；Level 45–60 尚未接入正式战役。
 
@@ -98,9 +99,9 @@ M3-B 的原有行为证据审计、M3-C1/C2 的22组火车与8组蒸汽船短会
 | 39 | Snow Town · Level 39<br><code>campaign-dakota-09</code> | <code>td_map_42.tdm</code><br>32×24 | [地图数据](../src/content/dakota-09.json) | [snow-town](snow-town-static-audit.md) | M1 路线/图层已核 | M2 全图自动覆盖 | M3-A 已盘点；M3-B 覆盖已审，行为缺口见清单 | 未逐图核对 |
 | 40 | Sioux Falls · Level 40<br><code>campaign-dakota-10</code> | <code>td_map_43.tdm</code><br>32×24 | [地图数据](../src/content/dakota-10.json) · [sioux-falls-static](../tests/sioux-falls-static.test.ts) | [sioux-falls](sioux-falls-static-audit.md) | M1 路线/图层已核 | M2 全图自动覆盖 | M3-A 已盘点；M3-B 覆盖已审，行为缺口见清单 | 未逐图核对 |
 | 41 | Labyrinth Gulch · Level 41<br><code>campaign-nevada-01</code> | <code>td_map_44.tdm</code><br>32×24 | [地图数据](../src/content/nevada-01.json) · [labyrinth-gulch-map](../tests/labyrinth-gulch-map.test.ts) · [labyrinth-gulch-routes](../tests/labyrinth-gulch-routes.test.ts) · [labyrinth-gulch-scene](../tests/labyrinth-gulch-scene.test.ts) | 无独立专题报告 | M1 路线/图层已核 | M2 全图自动覆盖 | M3-A 已盘点；M3-B 覆盖已审，行为缺口见清单 | 未逐图核对 |
-| 42 | Bombington · Level 42<br><code>campaign-nevada-02</code> | <code>td_map_45.tdm</code><br>32×24 | [地图数据](../src/content/bombington-scene.ts) · [TDM/绘制](../tests/bombington-map.test.ts) · [路线](../tests/bombington-routes.test.ts) · [运输](../tests/bombington-transport.test.ts) | [Bombington 内容审计](bombington-content-audit.md) | TDM 路线、道路绘制和分支专项测试通过；未加入 M1 联系表 | M2 全图自动覆盖；关卡专项对象测试见链接 | 已有火车组专项测试；未纳入44关交通汇总 | 未逐图核对 |
-| 43 | Reno · Level 43<br><code>campaign-nevada-03</code> | <code>td_map_46.tdm</code><br>32×24 | [地图数据](../src/content/nevada-03.json) · [路线/实体](../tests/nevada-03-routes-and-entities.test.ts) · [地图入口](../tests/reno-map-data.test.ts) | [Reno 静态审计](reno-static-audit.md) | 独立 TDM 路线图及道路/桥格专项断言通过；未加入 M1 联系表 | M2 全图自动覆盖；关卡专项对象测试见链接 | 未纳入44关交通汇总；本轮未证明完整运输组行为覆盖 | 未逐图核对 |
-| 44 | Hoover Valley · Level 44<br><code>campaign-nevada-04</code> | <code>td_map_47.tdm</code><br>32×24 | [地图数据](../src/content/nevada-04.json) · [路线/地形](../tests/nevada-04-map.test.ts) · [静态对象/碰撞](../tests/nevada-04-entities.test.ts) · [整合入口](../tests/e2e/t88-hoover-valley-integration.spec.ts) | 无独立专题报告 | TDM 路线、道路/桥覆盖和转向分支专项断言通过；未加入 M1 联系表 | M2 全图自动覆盖；树桩、睡眠角色等专项对象测试通过 | 有蒸汽船实体测试；未纳入44关交通汇总 | 未逐图核对 |
+| 42 | Bombington · Level 42<br><code>campaign-nevada-02</code> | <code>td_map_45.tdm</code><br>32×24 | [地图数据](../src/content/bombington-scene.ts) · [TDM/绘制](../tests/bombington-map.test.ts) · [路线](../tests/bombington-routes.test.ts) · [运输](../tests/bombington-transport.test.ts) | [Bombington 内容审计](bombington-content-audit.md) | TDM 路线、道路绘制和分支专项测试通过；未加入 M1 联系表 | M2 全图自动覆盖；关卡专项对象测试见链接 | 1组4件火车；正式地图移动/缓冲测试通过，计入50组清单 | 未逐图核对 |
+| 43 | Reno · Level 43<br><code>campaign-nevada-03</code> | <code>td_map_46.tdm</code><br>32×24 | [地图数据](../src/content/nevada-03.json) · [路线/实体](../tests/nevada-03-routes-and-entities.test.ts) · [地图入口](../tests/reno-map-data.test.ts) | [Reno 静态审计](reno-static-audit.md) | 独立 TDM 路线图及道路/桥格专项断言通过；未加入 M1 联系表 | M2 全图自动覆盖；关卡专项对象测试见链接 | 无静态火车/船；该关敌方马车交会路线有6组静态候选 | 未逐图核对 |
+| 44 | Hoover Valley · Level 44<br><code>campaign-nevada-04</code> | <code>td_map_47.tdm</code><br>32×24 | [地图数据](../src/content/nevada-04.json) · [路线/地形](../tests/nevada-04-map.test.ts) · [静态对象/碰撞/正式船组](../tests/nevada-04-entities.test.ts) · [组移动](../tests/official-static-steamer-movement.test.ts) · [正式绘制](../tests/official-static-transport-renderer.test.ts) · [地图画面](../tests/e2e/t90-hoover-valley-map-render.spec.ts) | 无独立专题报告 | TDM 路线、道路/桥覆盖和转向分支专项断言通过；未加入 M1 联系表 | M2 全图自动覆盖；树桩、睡眠角色等专项对象通过；Steamer 为1组4件，已正式接入并验证移动 | 未逐图核对 |
 
 ## 审计状态更新规则
 

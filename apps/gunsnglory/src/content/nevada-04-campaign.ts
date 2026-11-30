@@ -13,6 +13,7 @@ import { nevada04CampaignUnitPool } from './nevada-04-unit-pool';
 import { createNevada04Dynamite } from './nevada-04-dynamite';
 import { createNevada04MapScene } from './nevada-04-scene';
 import { createNevada04MapUnits } from './nevada-04-units';
+import { createNevada04SteamerUnits } from './nevada-04-steamer';
 import { mississippiUnitUnlocked, type MississippiUnitUnlockSnapshot } from './mississippi-unit-unlocks';
 import { nevada04CampaignCopy } from './nevada-04-campaign-copy';
 import { nevada04CampaignId } from './nevada-04-identity';
@@ -41,7 +42,10 @@ export function createNevada04CampaignContentFromSnapshot(
     title: nevada04CampaignCopy.title,
     map: createNevada04MapScene(),
     originalTileGrid: map.originalTileGrid,
-    units: createNevada04MapUnits((unitTypeId) => mississippiUnitUnlocked(unitTypeId, unlocks)),
+    units: [
+      ...createNevada04MapUnits((unitTypeId) => mississippiUnitUnlocked(unitTypeId, unlocks)),
+      ...createNevada04SteamerUnits(),
+    ],
     maxUpgrades: nevada04MaxUpgrades,
     previewWave: nevada04PreviewWave,
     campaignWaveCount: nevada04CampaignWaves.length,

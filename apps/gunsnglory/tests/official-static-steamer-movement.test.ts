@@ -20,6 +20,7 @@ const untestedSteamerGroups: readonly SteamerMovementCase[] = [
   { level: 26, scenarioId: 'campaign-oregon-06', groupId: 'oregon-06-steamer-2-11', partCount: 4 },
   { level: 29, scenarioId: 'campaign-oregon-09', groupId: 'oregon-09-steamer-24-2', partCount: 4 },
   { level: 40, scenarioId: 'campaign-dakota-10', groupId: 'dakota-10-steamer-14-20', partCount: 5 },
+  { level: 44, scenarioId: 'campaign-nevada-04', groupId: 'nevada-04-steamer-27-10', partCount: 4 },
 ];
 
 const completedScenarioIds = officialCampaignStages.map(({ scenarioId }) => scenarioId);
