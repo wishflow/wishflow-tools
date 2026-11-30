@@ -243,6 +243,12 @@ import {
   nevada03ContentSnapshotFromCampaignContentVersion,
 } from '../content/nevada-03-content-version';
 import { nevada03CampaignId } from '../content/nevada-03-identity';
+import { createNevada04CampaignContent, createNevada04CampaignContentFromSnapshot } from '../content/nevada-04-campaign';
+import {
+  nevada04CampaignContentVersionForCompletedScenarioIds,
+  nevada04ContentSnapshotFromCampaignContentVersion,
+} from '../content/nevada-04-content-version';
+import { nevada04CampaignId } from '../content/nevada-04-identity';
 import { nevada01CampaignContentVersion, nevada01CampaignId } from '../content/nevada-01-identity';
 import {
   newMexicoCampaignContentVersionFor,
@@ -302,6 +308,7 @@ const browserScenarios: Readonly<Record<string, ScenarioContent>> = {
   [nevada01CampaignId]: createNevada01CampaignContent(),
   [nevada02CampaignId]: createBombingtonCampaignContent(),
   [nevada03CampaignId]: createNevada03CampaignContent(),
+  [nevada04CampaignId]: createNevada04CampaignContent(),
   [cowGulchDefeatContent.id]: cowGulchDefeatContent,
   [cowGulchUpgradeSampleContent.id]: cowGulchUpgradeSampleContent,
   [gamblerUiSampleContent.id]: gamblerUiSampleContent,
@@ -439,6 +446,9 @@ export function getBrowserScenarioContentVersion(
   if (scenarioId === nevada03CampaignId) {
     return nevada03CampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
   }
+  if (scenarioId === nevada04CampaignId) {
+    return nevada04CampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
+  }
   const scenario = browserScenarios[scenarioId];
   return scenario ? scenario.contentVersion ?? 'unversioned' : undefined;
 }
@@ -490,6 +500,7 @@ export function createBrowserGame(
     [dakota10CampaignId]: createDakota10CampaignContent(completedScenarioIds),
     [nevada02CampaignId]: createBombingtonCampaignContent(completedScenarioIds),
     [nevada03CampaignId]: createNevada03CampaignContent(completedScenarioIds),
+    [nevada04CampaignId]: createNevada04CampaignContent(completedScenarioIds),
     ...scenarioContentOverrides,
   };
   if (legacyReplayContentOverride) {
@@ -874,6 +885,15 @@ export function createBrowserGameForNevada03Replay(contentVersion: string | unde
   if (!snapshot) return createBrowserGame([], undefined, nevada03CampaignId);
   return createBrowserGame([], undefined, undefined, {
     [nevada03CampaignId]: createNevada03CampaignContentFromSnapshot(snapshot),
+  });
+}
+
+/** Replay import rebuilds Hoover Valley from its recorded map-unit and Dynamite snapshot. */
+export function createBrowserGameForNevada04Replay(contentVersion: string | undefined) {
+  const snapshot = nevada04ContentSnapshotFromCampaignContentVersion(contentVersion);
+  if (!snapshot) return createBrowserGame([], undefined, nevada04CampaignId);
+  return createBrowserGame([], undefined, undefined, {
+    [nevada04CampaignId]: createNevada04CampaignContentFromSnapshot(snapshot),
   });
 }
 

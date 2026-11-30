@@ -53,6 +53,8 @@
 - **完整 seed 6 的无输入基线：**使用正式 Fort Kaboom、medium、seed 6 和原波次数据，仅以 100 ms 步长推进 `GameSession`，没有模拟玩家操作。原始 50 lives 的模拟在 Wave 2 以 defeat 结束：239,200 ms 时 49 名敌人已逃脱、23 名仍存活、Wave 3 未开始；此后继续推进也不会改变结算。该终局是失败阈值阻塞，不代表路线逻辑已正确或错误。500 lives 诊断运行继续相同随机序列，但完整 seed 6 Wave 3 仍未实际到达；此前 seed 1 隔离测试的坐标前置条件不稳定，已移除，不再将其与完整战役轨迹并列为可重复证据。
 - **生产画面与 APK 绘制顺序核对：**把同一条完整 seed 6 轨迹的 frame 643、651、658 输入生产 `drawGame()`，在内置浏览器查看整张地图，并测量马、wagon 和奖励箱的绘制框与贴图 alpha 边界。frame 643 马和 wagon 的脚底 y 为 314.36 与 314.38，中心相距约一格；源图透明边缘使可见轮廓间约留 10 个显示像素。type 8 使用 `horse_wagon_white` / 转向图，type 4 使用 `wagon`；它们是 APK 中两个独立对象。网页取相同 48×60 源帧并按一格宽、5/4 格高的逻辑尺寸绘制，脚底均使用 fineY 加 y 偏移。frame 651 两个 alpha 边界重叠；frame 658 两者已同向转北。
 - **生产绘制回归需按实体位置关联图集：**把正式 seed 6 的三个 `GameView` 送入生产 `drawGame()` 后，首版断言按整张画面中的 `wagon` 图集调用次数判断目标车辆是否只绘制一次；正式画面还有其他 covered wagon 共用该图集，因此测试观测到 4 次并失败。这是测试把“图集调用”误当“目标实体调用”，不是画面重复绘制缺陷。回归改为同时匹配资源键与该实体由 `positionFine`、`drawingOffsetFine` 和 viewport 推导出的脚底/中心位置，再按 `GameView.drawOrder` 校验目标马与 wagon 的相对绘制顺序；frame 643、651、658 均通过。今后多实例共用精灵图集时，按实体锚点和 draw order 关联绘制，不能要求整张画面只出现一次该资源。此自动检查验证生产绘制调用和几何，不声称实际像素或 APK 同 seed 运行完全一致。
+- **Fort 前景层可以造成特定帧看起来缺马：**Fort Kaboom Level 3、medium、seed 6 的正式 frame 643/651/658 已用真实 Canvas、原始地图资源生成可查看截图，并记录 horse/wagon 脚底距离。REA 检查 APK `GameObjectManager.createGameObjectsFromBasicMap()`：raw 113 构造 Fort 时传入 cell 中心坐标和 `fineZ=7680`；`GameObjectSpawnLocation` 再给 `fineY` 加1536，因此绘制锚点是 row+0.7 格。`getValueByObject()` 返回 `fineY + drawingOffsetY + fineZ×100`；`GunsAndGloryThread.drawEnemies()` 只绘制深度小于768000的对象，Fort 落到后续 `drawObjects()`，在道路之后绘制，能遮住敌人。网页的 Fort `anchorOffsetY=-0.3` 同样把脚底放在 row+0.7，并以768000前景 cutoff 排序；生产 draw-call 检查确认该 Fort 在这组三帧的马与车之后绘制。frame 643/651 的车马分别位于 Fort 遮挡范围的不同位置，所以马被建筑挡住、车体仍可见与 APK 规则一致。定向 E2E `t88-wagon-rendered-fork.spec.ts` 通过；单测也增加了 Fort 前景顺序断言。该结果解释的是这个固定样例，不证明用户其他关卡的“缺马”均为正常遮挡；那些画面仍需定位。不要为让马保持可见而把 Fort 改绘到敌人后面。
+- **无 Fort 路口的马车会晚于马约1.5秒转向：**Railroad Ranch（全局第9关）的正式地图和 Wave 1 covered-wagon 请求，seed 1、只保留该生成池的短会话，在 `(26,6)` 记录到 horse 帧109先由 west 转 south，wagon 帧109/116仍向 west，帧124才由自己的节点转 south。帧109/116/124的脚底距离分别约31/22/31显示像素（该地图视口每格32像素），位置显示 vehicle 约落后一格并最终进入同一支路；地图没有 Fort，截图不是被 Fort 遮挡造成。`t88-wagon-rendered-fork.spec.ts` 用真实 Canvas 和正式资源生成三帧图片并通过。该探针隔离了目标波次请求且移除防守单位，不代表完整战役的随机运行；它说明 APK 的独立 follower 节点会产生短时不同朝向和约一格车距，不能因一个瞬时帧就称作永久选了不同路线。若实际观察到长时间分流，仍要记录那次关卡/波次/帧再核对。
 - **正式战斗车辆也要进入生产 renderer：**新增检查使用 Billy Hills Level 5 原始 Wave 1、Easy、seed 1、无输入；frame 732 同时出现一辆 covered wagon、两辆 stagecoach 和一辆 gold transport。实际 `GameView` 经 `drawGame()` 后，测试按每个实体的资源键和绘制锚点逐一配对，并核对四者的 `drawOrder`。这补上了“正式波次生成检查”和“合成 EnemyView 渲染检查”之间的证据空档；它证明这些正式单位到达 renderer 后被绘制，不证明屏幕像素与 APK 同帧相同。
 - **静态运输资源应检查最终 GameView 资产：**Mississippi Level 11 的 TDM marker 原始名为 `steamboat_4a`，但正式地图位置资源序列按 `trunc(fineX / 1000) % 3` 选择，初始 `GameView` 实际资源为 `steamboat_4c`。首轮把 marker 名当成 renderer 的最终期望会误报差异；REA 地图审计与既有 `mississippi-11-steamer.test.ts` 已记录该轮换规则。正式静态运输测试应断言解析后的 `unit.asset` 并用生产绘制调用确认，而不是要求原始 marker 名直接绘制。此结论覆盖当前初始场景的资源解析，不代表所有运行帧的像素对照。
 - **奖励箱覆盖车辆是 APK 原有层级：**REA 静态反编译 APK 1.8.6 的 `GameObjectManager.getValueByObject()`、`insertDrawOrder()`、`SpawnPoolManager.update()`、`GameObjectCollectable`、`GunsAndGloryThread.drawEnemies()` 与 `drawObjects()` 得到：奖励箱生成时 `fineZ=7680`，位置中心 y 再加 `UNIT_PLACEMENT_OFFSET_Y=1920`；深度按 `fineY + drawingOffsetY + fineZ×100` 排序。APK 先绘制深度小于 768000 的敌人，再绘道路，最后绘高层对象。网页对相同箱体使用同一 y 位置、+768000 深度及 768000 道路切层，所以 frame 643 箱体和 `$` 图标覆盖相邻车辆局部，属原版排序。frame 651 两张车辆贴图本身明显重叠。不要为了截图观感擅自把奖励箱移到车辆后面或把车马吸附到一起。
@@ -70,6 +72,13 @@
   五个转向格均是正式路线控制格，逻辑位置未进入 raw `36`。Lost City 的车体矩形在 x 边界因 `fineX=57598` 比格中心偏 2 个 fine 单位，理论边界擦入相邻 raw `36` 格约 `0.00026` 格；这不是路线中心偏移，也没有测量贴图透明边缘是否产生可见像素。该结果说明峡谷边缘可能与车体贴图相邻或轻微重叠，不支持移动 TDM 路线。静态 APK 方法显示车辆按绘制偏移锚定并整帧绘制；没有 APK 运行截图，不能证明网页和 APK 在该处视觉完全相同。
 - **防回归：**现有自动矩阵覆盖上述五张关卡的实际车辆生成池与指定多向岔口，并断言岔口后的移动分量；完整波次 Fort Kaboom seed 6 回归检查 Wave 1 马与 wagon 相差 15 帧转向。此前用于 Wave 3 `(9,3)/(13,4)` 坐标差的隔离用例已删除，因为清空前序波次改变随机消耗，坐标不是稳定前置条件。当前 `fort-kaboom-wagon-route.test.ts` 只保留完整战役 seed 6 时序用例；本轮将其与 `enemy-route.test.ts` 和正式马车矩阵一起运行，188/188 通过。这些测试证明已覆盖样本遵循查明的 APK 移动规则，不证明所有完整战役随机序列或 APK 运行画面逐帧相同。更广泛的路线回归仍需覆盖碰撞等待、动画朝向、关卡出口和回放确定性；用正式内容及 APK 静态方法作为预期，不以“方向相等”替代行为比对。
 - **适用边界：**上述结论来自 APK 静态反编译与网页 `GameSession` 探针，不是 Android 实机观察。敌方路线与敌人图片显示出的悬崖重叠需分开调查；本项不修改 TDM 路线点。
+
+## Playwright 浏览器模块 URL 与 TypeScript 模块路径要分开
+
+- **表现：**完整 `test:ci` 的 TypeScript 阶段无法解析 `page.evaluate()` 中的 `import('/src/render/canvas-renderer.ts')`，尽管 Vite 浏览器端可以通过该 URL 加载模块。
+- **根因：**这个绝对路径是 Playwright 浏览器运行时的 Vite URL，不是测试文件所在环境可解析的 TypeScript 模块名；字面量动态导入仍会被 `tsc` 按模块路径检查。
+- **修复与验证：**先把 URL 放入运行时字符串变量，再在浏览器回调中 `import(rendererUrl)`。`pnpm run typecheck` 通过，Fort Kaboom 与 Railroad Ranch 两组生产 Canvas E2E 共2/2通过；没有用 `@ts-ignore` 或类型断言掩盖错误。
+- **防回归：**`page.evaluate()` 内的 Vite 源码导入应使用运行时 URL 变量，并同时跑 `typecheck` 与目标 E2E；不要只看浏览器测试能启动就认为完整 CI 可通过。
 
 ## 敌方碰撞与路口占位要拆成两层验证
 
@@ -125,6 +134,13 @@
 - **漏测点：**旧路线检查关注路径格连通，用户观察的是完整精灵与地形美术的重叠；两种几何没有分开说明。只看一张单位截图会把精灵矩形误当成路径碰撞区域。
 - **处理与防回归：**未找到 TDM 路径数据、脚底锚点或绘制偏移的网页差异，因此不为追求“贴图不碰崖边”手工挪路。后续遇到此类报告，分别核对 route center、position/drawing offset、脚底像素和 sprite bounds；只有中心或脚底超出 APK/TDM 允许格时才改路径。若需要声称完整画面与 APK 相同，须另有 APK 运行画面对照证据。
 
+## 敌方路线格与我方可走格不能共用判定
+
+- **错误假设：**Hoover Valley（Level 44）的首版路线测试要求所有敌方路线中间格都是 raw 16，因而把从入口 (12,0) 穿过 raw 32 的原版路线标成错误；还把 `gng_levelmap_47.png` 当作 81×75 地图预览。
+- **来源核对：**APK `EnemyDirector.createEnemyDirectorFieldsFromBasicMap()` 将 TDM 40–46 生成为敌方入口，并按边缘确定初始方向；路线控制格由 52–65 创建。Level 44 的七条来源路线中间格为 raw 32/80/88：raw 32 对应峡谷底图，raw 80/88 对应横/竖桥图层。raw 32 被网页玩家碰撞规则阻挡是正确行为，不能反过来用玩家可走格集合定义敌方路线。该关 `gng_levelmap_47.png` 是 91×84 关卡图标，不是地图预览或玩法地图。
+- **校正与验证：**路线测试逐段核对 APK 控制点及 raw 格，确认七条完整路线；raw 80/88 必须有相应桥图覆盖。`nevada-04-map.test.ts` 校验 TDM、派生地面/道路图块和路线；`t90-hoover-valley-map-render.spec.ts` 用生产 Canvas 渲染并保存路线叠图。该验证是网页生产渲染与 APK 静态数据对照，不是 Android 同帧运行画面对照。
+- **防回归：**新关卡分别验证敌方路线图、地图渲染图层和我方碰撞可达范围；标注 raw 32 时说明测试的是哪一种移动主体。读取地图图标时先核对真实尺寸和图像用途，不能因文件名含 `levelmap` 就把它称为地图缩略图。
+
 ## 桥面边界与我方地图对象碰撞必须拆开核对
 
 **状态：**APK 静态几何已复核，网页对象碰撞修正已发布。后续关卡扩展后，共享测试已把静态对象框、单位脚底/唤醒锚点及 raw36 墙边探针扩展到41张地图；新增 `all-maps-player-bridge.test.ts` 又为全部41张地图中每个实际渲染、两侧由 raw32/36 阻挡的连通桥段运行短 `GameSession` 边界移动，覆盖 raw80、Railroad Ranch 实际桥面 raw81 和 raw88。**剩余缺口是特殊对象类别的全图真实会话及生产画面锚点复核；桥面自动通过不代表 APK 画面对照通过。**见[地图覆盖矩阵](map-coverage-matrix.md)。
@@ -135,6 +151,7 @@
 - **验证与发布边界：**原对象碰撞修复批次的定向测试122项通过；当时完整 `test:ci` 通过类型检查、853项单测、生产构建和175项 E2E。GitHub Actions `43833240368` 成功，GitHub Pages 与 Cloudflare Pages 的来源均为发布提交 `0eb4b42`。内置浏览器窗口模式、静音加载对应 Cow Gulch，可选中我方单位并下达移动指令；截图未能确认其最终停靠边界，因此不记作线上碰撞画面通过。上述发布数据是27张地图阶段的历史验收范围；当前网页接入41/60关，后续全图自动断言见本节状态与地图覆盖矩阵。证据来自 APK 静态方法/资源、TDM 与自动化会话；原批次未启动 Android。
 - **避免重复：**看到脚底略超出桥面绘图边缘，先按贴图尺寸、脚底锚点、碰撞框底边分别计算，不以视觉矩形代替 walkable field。要改对象碰撞时先定位其 APK TDM 类型和构造器，再核对本帧的移动方法；不要拿独立的 `boxCheck()`、严格 AABB 或一个地图字段推测整条规则。新地图必须逐标记核对静态对象覆盖；单位状态、船体组和建筑 spawn 分别做测试。测试铁路覆盖是否阻挡时，选 raw0 开放地面跨越轨道；raw32 属于敌方道路地形，玩家本来就会被它阻挡，若把 raw32 路段作为测试起点/目标，停住不能说明铁路贴图层阻挡。本轮 Badlands 用 raw90 覆盖在 raw0 地面上的横向探针验证轨道可穿越。当前结论基于 APK 静态方法、资源与 `GameSession` 自动化检查，不代表 Android 实机/模拟器画面观察。
 - **移动探针坐标也要覆盖对象碰撞框：**Ghost Town 首次静态石头探针把移动目标设在整数行 `y=14`，枪手最后的碰撞框底边为 `13.94` 格，而该 rock 的 APK 碰撞框从 `y=14.34` 格开始；角色实际从障碍上方经过。这是测试坐标错误，不是碰撞实现回归。把目标行设为 `y=14.75` 后，以 `positionFine + PLAYER_UNIT_COLLIDER_FINE` 比较实际玩家框和 TDM 对象框，石头、建筑、水塔及铁路缓冲器的短 `GameSession` 探针均在边界前停止。后续碰撞探针应验证实际矩形是否相交，不能只凭逻辑格行或角色贴图判断测试已触达障碍。
+- **斜向目标可能合法绕开睡眠单位：**Hoover Valley 首次探针从地图活动狙击手 `(25,6)` 斜向移动到 `(30.5,5.75)`，目标睡眠墨西哥人位于 `(27,5)`。测试误假设角色会从西侧沿直线接近并停下，因最终横向坐标超过睡眠单位而报错；记录的轨迹显示角色先沿南侧到 `(28.37,6.27)`，再回到 `(28.75,5.76)`，属于绕行路径，不能据此判定碰撞失效。改为枪手从 `(24,5)` 同行直线接近该睡眠单位，真实 GameSession 在其 APK 碰撞框前停止。后续障碍探针须检查实际轨迹和碰撞框；若测试要断言“从某一侧停在障碍前”，应约束路线确实经过该侧，避免把寻路绕行当成穿透。
 - **水上单位的边界要按最终碰撞图判断：**Ghost Town 的水上船体位于 raw120–123 覆盖的 raw124 水格上；y=11 的水道到地图最右侧仍是可航行碰撞码 `96`，不能因为 y=12 在 x=26 之后画成岸线就假设船会在那里停止。对应 `tiles_waterside` 的碰撞码 `103` 属于水上单位阻挡范围；普通地面单位与船体适用的水面规则不同。raw126 岸岩的 TDM 碰撞框底边低于船体碰撞框顶边，真实 `GameSession` 船组可从其旁边通过。测试最初把可视岸线误当成 y=11 的水域终点，也曾要求整个碰撞框不能越过地图边界；最终改为对照 APK 派生的背景碰撞码、检查船体锚点边界和真实组移动。水路、浅滩及地图边缘测试应分别核对渲染层、碰撞码类别和单位的实际碰撞框，不从 raw0 或画面颜色推导水上通行性。
 - **运输端点审计要区分 TDM、派生背景码和对象碰撞框：**临时扫描曾把 Railroad Ranch raw68 误判成地形阻挡，并漏掉 TDM raw94/raw95 纵向缓冲对象；原因是把简化碰撞码范围直接用于原始 TDM。引擎先由 `backgroundCollisionCode()` 将 raw 转为背景码，raw68 则有独立 `PLAYER_STATIC_COLLISION_BOUNDS_BY_TDM_CODE` 静态物件框。正式 `GameView` 审计并核对对象框后，48组/96个端方向的源格分类为 raw86 22端、raw87 22端、raw94 9端、raw95 9端、水岸码107/109/110/119/127合计10端、地图边界24端；没有普通地形码作为首个端点来源。永久测试 `official-static-transport-endpoint-audit.test.ts` 固化了该静态分类与对象框登记。此清单只定位来源，不证明移动停靠。
 - **端点运动必须证明车辆真的撞到了端点：**旧 Ghost Town 蒸汽船测试虽称“地图边界停止”，但它的移动目标是 x=30，船在目标处停下并未触碰右边界。C4-B 新增正式地图 `GameSession` 定点，会把船目标设到地图外，分别检查西/东边缘；另用 Lucky Lake raw94/raw95 与 Mississippi/Oregon 五类水岸码检查整组停稳、APK 对象框/水面角点不越界、原始间距及反向移动。测试通过确认9个代表方向。后续不能依据“moving=false”或目标在边缘附近就称为碰撞停靠；须证明目标仍未到达、边界/碰撞框确实阻止本帧位移、整组稳定且新指令可离开。此结论是网页 `GameSession` 自动观察，不等同 APK 同帧运行验证。
@@ -874,6 +891,9 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 - **漏测点：**曾用波次数及整理后的摘要估算请求总数，没有核对分支中的实际调用数，也没有用另一个派生清单交叉计数。
 - **防回归：**每关分别数目标分支的 `newWave`、`addToWave` 和池动作；按各波汇总请求条数后与 DEX/REA 分支及派生表双向对照。压缩摘要只作定位线索，不作计数事实；自动化测试固定波次数、总请求数、分波数和每条参数。
 - **调用数与最终池数必须分开：**Snow Town 的 `GameDesignWaves.setWaves(i == 39)` 有17次 `addToWave` 调用，但 Wave 2 对 action 1 连续写入两次相同参数。`WaveManager.addToWave()` 调用 `Wave.setContentForSpawnPoint()`，后者按 action ID 写入固定行；第二次调用覆盖同一行，不会创建第二个独立池。因此 APK 源调用数为17，最终有效 spawn row 为16。实现前用 setter 的写入语义确认过这一点，并分别核对源调用数和最终状态。以后遇到重复 action ID，必须比较整行参数并检查接收者是覆盖还是追加，不能把每个方法调用直接当成一个运行时请求池。
+- **Hoover Valley 请求数更正：**旧工作摘要把 Level 44 写成31条敌军请求；直接限定到 `GameDesignWaves` 的 `i == 0x2c` 分支并逐个数 `addToWave` 后，确认实际是30次，逐波为 `[1,1,3,4,4,5,5,5,2]`，且本关各波 action ID 不重复，所以有效池行也为30。错误来自摘要数字被直接抄入计划，而不是 APK 反编译缺失。修正前重新读取目标 Smali 分支、统计 `newWave` / `addToWave` / 玩家池动作，并用实际请求数替换摘要；不要把池动作计入敌军请求。
+- **玩家池动作参数顺序要核对构造器：**Hoover Valley 的调用形式是 `addActionForSpawnPool(wave, action, pool1, pool2, pool3, pool4)`；方法把 `action`、`wave` 交换传入 `SpawnPoolAction(action,wave,...)`。因此两次源调用都在 Wave 1：action 1 清空四槽，action 3 将四类上限设为 4。只看实参中的 `1,3` 会误读成 Wave 3；必须沿方法签名、构造器字段赋值和 `performActionsForWave()` 的消费顺序一起确认。
+- **SpawnLocation 测试顺序和计时必须来自运行时：**Hoover Valley 的 marker 扫描按 TDM 行优先生成列表，Tipi `(1,2)` 先于 Fort `(6,21)`；初版测试按建筑类型排序而失败，产品顺序并无错误。另一个派兵探针用新建 runtime 后仅推进 1 ms，却忘了全局派兵计时器初值为 15,000 ms；补齐计时前提后 Cannon/Indian 都从各自真实地点派出。验证顺序应按 marker 或按 ID 做映射，定时场景要显式耗尽间隔；测试夹具失败不能当作游戏缺陷。
 
 ## 固定随机种子说明必须由完整地形指令验证
 

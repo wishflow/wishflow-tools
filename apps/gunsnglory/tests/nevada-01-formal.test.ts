@@ -15,10 +15,11 @@ import { createMemoryProfileRepository } from '../src/progress/memory-profile-re
 
 test('Labyrinth Gulch is formal Level 41 after Sioux Falls and uses map44', async () => {
   const stage = officialCampaignStages.find(({ scenarioId }) => scenarioId === nevada01CampaignId);
-  assert.equal(officialCampaignStages.length, 43);
-  assert.equal(officialCampaignStages.at(-3)?.globalLevel, 41);
-  assert.equal(officialCampaignStages.at(-2)?.globalLevel, 42);
-  assert.equal(officialCampaignStages.at(-1)?.globalLevel, 43);
+  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.at(-4)?.globalLevel, 41);
+  assert.equal(officialCampaignStages.at(-3)?.globalLevel, 42);
+  assert.equal(officialCampaignStages.at(-2)?.globalLevel, 43);
+  assert.equal(officialCampaignStages.at(-1)?.globalLevel, 44);
   assert.deepEqual(stage, {
     scenarioId: nevada01CampaignId,
     contentVersion: nevada01CampaignContentVersion,
