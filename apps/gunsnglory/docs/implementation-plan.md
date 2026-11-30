@@ -33,7 +33,7 @@
 
 此前公开版的 Codex 内置浏览器交互验收仍缺 computer-use 控件，`open_in_codex` 返回 queued 不能视为验收。此限制不妨碍本地静态分析和测试，但后续公开发布仍须按发布流程完成版本 SHA 与内置浏览器核验。默认窗口模式、静音；不启动 Android，除非静态证据无法回答具体行为。
 
-Level 45 静态审计已单独提交；随后加入原始 TDM、Nevada 地形/道路派生图层、静态对象/碰撞、招募单位生成器和两列纵向列车的静态场景切片。其定向测试 3/3 与 TypeScript 检查通过，使用正式 `GameSession` 和 `drawGame()` 确认资源进入 renderer；该场景尚未登记为可玩关卡，敌军路线和移动规则仍待下一步接入。
+Level 45 静态审计已单独提交；随后加入原始 TDM、Nevada 地形/道路派生图层、静态对象/碰撞、招募单位生成器和两列纵向列车的静态场景切片。静态场景定向测试 3/3、路线/移动测试 4/4；加上 Hoover Valley 与共享玩家碰撞回归共 21/21，TypeScript 检查通过。生产 `GameSession` 短程运行验证四个入口的敌军沿 TDM 路线前进，并验证六个 raw 80 桥格、raw 36 悬崖、睡眠招募单位、Saloon 和纵向列车的我方移动边界。该场景尚未登记为可玩关卡，波次、参数、解锁和正式入口仍待下一步接入。
 
 ## 下一批：Level 45 Railroad Crossing
 
@@ -50,7 +50,7 @@ Level 45 静态审计已单独提交；随后加入原始 TDM、Nevada 地形/�
 | --- | --- | --- | --- |
 | 1. 补齐 Level 45 APK 证据审计 | 以 APK 1.8.6、REA/JADX/Smali 和 TDM 48 为来源，核对地图网格与图层、对象/碰撞、出生点/路线/出口、关卡参数、波次/玩家池、解锁、对白与音画资源；专题报告逐项给出 APK 来源、网页入口和未知边界。 | `td_map_48.tdm` 与目录/预览/DEX 对应；所有波次与对象有本关来源；路线控制点逐段展开且全部可达；未知项已明确标成非阻塞或实现前置条件。 | 完成：[静态审计](railroad-crossing-static-audit.md) |
 | 2. 接入地图和静态场景 | 迁入 map48 原始 TDM，按 Nevada renderer 生成背景/道路图层；建立静态装饰、建筑、map units 和两列纵向列车。当前仍不把 Level45 登记为可玩关卡；raw 78 保留默认地形处理，不造物件。 | TDM 原始字节与 APK 一致、32×24/768 格；768 背景 tile 和 118 道路指令逐条比对派生器；所有装饰和建筑 marker 有资源、坐标、锚点/碰撞断言；两个列车组的十个对象进入短 GameSession 并经生产 renderer 绘制；资源存在。 | 完成：`nevada-05-static-scene.test.ts` 3/3、TypeScript 检查通过 |
-| 3. 接入路线与玩家空间规则 | 依据 TDM marker 和 APK `EnemyDirector` 路线消费者建立 map48 入口、redirect、出口和 spawn action 映射；覆盖所有分支，建立独立路径表；用正式 `GameSession` 验证敌军沿路线移动。另用 raw TDM、Nevada collision grid 和当前 static objects 分别核对我方移动、桥面、悬崖边界与列车阻挡。 | 4 个入口、4 个出口、8 条完整路径、49 个节点/49 条有向边逐一对照 APK 方向表；路线内部不越界且只落在来源支持的道路/桥/地形；敌军实际路径与 renderer 对齐；我方空间测试证明 raw80 桥格可通行、相邻悬崖格阻挡，列车/建筑碰撞不会误变成敌军路线。 | 待开始 |
+| 3. 接入路线与玩家空间规则 | 依据 TDM marker 和 APK `EnemyDirector` 路线消费者建立 map48 入口、redirect、出口和 spawn action 映射；覆盖所有分支，建立独立路径表；用正式 `GameSession` 验证敌军沿路线移动。另用 raw TDM、Nevada collision grid 和当前 static objects 分别核对我方移动、桥面、悬崖边界与列车阻挡。 | 4 个入口、4 个出口、8 条完整路径、49 个路线控制节点/49 条控制边逐一对照 APK 方向表；路线内部不越界且只落在来源支持的道路/桥/地形；敌军实际移动留在合法 TDM 路线上；我方 GameSession 探针覆盖 6 个 raw80 桥格、raw36 悬崖边界、睡眠单位、Saloon 和列车。 | 完成：路线测试 4/4，地图与碰撞定向集合 21/21、TypeScript 检查通过 |
 | 4. 接入规则与正式内容入口 | 依据本关 APK 参数接入难度、8 波/24 请求、玩家池动作、经济结算、双语对白/头像/音频；补齐 Level 45 的正式关卡身份、Free Play、详情、回放与预载。必须修正阶段级单位解锁输入：不能只用“已完成 Level 50”来判断 Level45 的 Pyromaniac；同时核查共享 helper 对 Level41–44 的影响，并保证历史 replay 可按所存内容版本重建。索引5 的 30,000 保留原值，不添加未证实行为；补入缺失的 `sound_cattle_baron` 原版资源。 | 独立 APK 期望断言所有波次、请求顺序/间隔/类型向量、单位池、关卡参数和阶段解锁；实际 `GameSession` 生成 4 个 Pyromaniac 与其余 TDM 单位；profile/Free Play/正式 campaign/replay 对各自解锁和进度边界一致；双语文本、头像与声音资源预载齐备。历史 replay 往返测试通过。 | 待步骤 3 |
 | 5. 批次收尾与发布判断 | 仅在 1–4 完成后运行 Guns’n’Glory 完整检查和适用共享检查，修复失败项后复跑失败项与最终全套；随后按应用分支/发布规则集成。 | `pnpm run test:ci`、根 catalog 检查、`pnpm run build:site` 通过；浏览器检查窗口模式/静音下的菜单、开场、代表性地图及内容；部署 SHA 与预期一致。未通过不得报告发布完成。 | 待步骤 4 |
 
