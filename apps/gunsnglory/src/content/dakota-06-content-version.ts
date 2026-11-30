@@ -3,6 +3,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 
@@ -20,9 +21,10 @@ function contentVersionForSnapshot(snapshot: Dakota06CampaignUnlockSnapshot): st
 
 export function dakota06CampaignUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 36 },
 ): Dakota06CampaignUnlockSnapshot {
   return {
-    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
@@ -31,8 +33,11 @@ export function dakota06CampaignContentVersionForSnapshot(snapshot: Dakota06Camp
   return contentVersionForSnapshot(snapshot);
 }
 
-export function dakota06CampaignContentVersionFor(completedScenarioIds: readonly string[]): string {
-  return contentVersionForSnapshot(dakota06CampaignUnlockSnapshotFor(completedScenarioIds));
+export function dakota06CampaignContentVersionFor(
+  completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 36 },
+): string {
+  return contentVersionForSnapshot(dakota06CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export interface Dakota06ReplayContentVersion {

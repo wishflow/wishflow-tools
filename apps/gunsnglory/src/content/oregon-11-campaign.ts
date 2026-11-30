@@ -20,10 +20,14 @@ import { createOregon11DynamiteFromUnlock } from './oregon-11-dynamite';
 import { createOregon11MapContent } from './oregon-11-map-entities';
 import { oregon11CampaignUnitPool } from './oregon-11-unit-pool';
 import { mississippiUnitUnlocked } from './mississippi-unit-unlocks';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
-export function createOregon11CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createOregon11CampaignContentFromSnapshot(oregon11CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createOregon11CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 31 },
+): ScenarioContent {
+  return createOregon11CampaignContentFromSnapshot(oregon11CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export function createOregon11CampaignContentFromSnapshot(

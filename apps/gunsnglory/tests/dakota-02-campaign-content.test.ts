@@ -77,6 +77,7 @@ test('Six Grandfathers builder and replay parser preserve all four global hire u
 
 test('Six Grandfathers profile snapshot uses the shared unlock source and rejects malformed versions', () => {
   const expected = snapshotForMask(0b1_1010);
+  expected.unitUnlocks.globalLevel = 32;
   const completed = completedScenarioIdsForMississippiUnitUnlockSnapshot(expected.unitUnlocks);
   assert.deepEqual(dakota02CampaignUnlockSnapshotFor(completed), expected);
   assert.equal(createDakota02CampaignContent(completed).contentVersion,

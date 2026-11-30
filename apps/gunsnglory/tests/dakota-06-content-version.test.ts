@@ -40,16 +40,20 @@ test('Ice Rocks content versions round-trip every unit and Dynamite snapshot bit
 });
 
 test('Ice Rocks profile snapshot derives shared unit and Dynamite gates from campaign milestones', () => {
+  const profileSnapshot = (mask: number) => {
+    const snapshot = snapshotForMask(mask);
+    return { ...snapshot, unitUnlocks: { ...snapshot.unitUnlocks, globalLevel: 36 } };
+  };
   const cases = [
-    { completed: [], expected: snapshotForMask(0) },
-    { completed: ['campaign-mississippi-10'], expected: snapshotForMask(16) },
-    { completed: ['campaign-oregon-10'], expected: snapshotForMask(17) },
-    { completed: ['campaign-dakota-10'], expected: snapshotForMask(2) },
-    { completed: ['campaign-nevada-10'], expected: snapshotForMask(4) },
-    { completed: ['campaign-alaska-10'], expected: snapshotForMask(8) },
+    { completed: [], expected: profileSnapshot(0) },
+    { completed: ['campaign-mississippi-10'], expected: profileSnapshot(16) },
+    { completed: ['campaign-oregon-10'], expected: profileSnapshot(17) },
+    { completed: ['campaign-dakota-10'], expected: profileSnapshot(2) },
+    { completed: ['campaign-nevada-10'], expected: profileSnapshot(4) },
+    { completed: ['campaign-alaska-10'], expected: profileSnapshot(8) },
     {
       completed: ['campaign-oregon-10', 'campaign-dakota-10', 'campaign-nevada-10', 'campaign-alaska-10'],
-      expected: snapshotForMask(31),
+      expected: profileSnapshot(31),
     },
   ] as const;
 

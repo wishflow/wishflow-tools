@@ -239,11 +239,11 @@ test('Sioux Falls initializes exact TDM units, unlock gates, Dynamite, and the c
 
 test('Sioux Falls content snapshots preserve unit and Dynamite gates canonically', () => {
   assert.deepEqual(dakota10CampaignUnlockSnapshotFor([]), {
-    unitUnlocks: { grandpa: false, sniper: false, pyromaniac: false, salesman: false },
+    unitUnlocks: { grandpa: false, sniper: false, pyromaniac: false, salesman: false, globalLevel: 40 },
     dynamiteUnlocked: false,
   });
   assert.deepEqual(dakota10CampaignUnlockSnapshotFor(['campaign-oregon-10']), {
-    unitUnlocks: { grandpa: true, sniper: false, pyromaniac: false, salesman: false },
+    unitUnlocks: { grandpa: true, sniper: false, pyromaniac: false, salesman: false, globalLevel: 40 },
     dynamiteUnlocked: true,
   });
   const version = dakota10CampaignContentVersionForSnapshot(fullyUnlockedSnapshot);

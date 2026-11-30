@@ -85,6 +85,7 @@ test('Loot Lakes builder reproduces fixed level-31 hires and all profile-depende
 
 test('Loot Lakes profile snapshot and parser reject non-canonical replay versions', () => {
   const expected = snapshotForMask(0b1_1010);
+  expected.unitUnlocks.globalLevel = 31;
   const completedScenarioIds = [
     ...completedScenarioIdsForMississippiUnitUnlockSnapshot(expected.unitUnlocks),
     ...(expected.dynamiteUnlocked ? ['campaign-mississippi-10'] : []),

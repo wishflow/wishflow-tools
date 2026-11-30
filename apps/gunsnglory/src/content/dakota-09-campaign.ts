@@ -19,9 +19,13 @@ import {
 } from './dakota-09-content-version';
 import { createDakota09MapScene } from './dakota-09-scene';
 import { createDakota09MapUnitsFromSnapshot } from './dakota-09-units';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
-export function createDakota09CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createDakota09CampaignContentFromSnapshot(dakota09CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createDakota09CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 39 },
+): ScenarioContent {
+  return createDakota09CampaignContentFromSnapshot(dakota09CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export function createDakota09CampaignContentFromSnapshot(

@@ -21,9 +21,10 @@ test('Snow Town content versions canonically record every global hire-unlock sna
     const snapshot = { unitUnlocks: snapshotForMask(mask) };
     const version = dakota09CampaignContentVersionForSnapshot(snapshot);
     assert.deepEqual(parseDakota09ReplayContentVersion(version)?.snapshot, snapshot);
+    const profileSnapshot = { unitUnlocks: { ...snapshot.unitUnlocks, globalLevel: 39 } };
     assert.deepEqual(
       dakota09CampaignUnlockSnapshotFor(completedScenarioIdsForMississippiUnitUnlockSnapshot(snapshot.unitUnlocks)),
-      snapshot,
+      profileSnapshot,
     );
   }
 

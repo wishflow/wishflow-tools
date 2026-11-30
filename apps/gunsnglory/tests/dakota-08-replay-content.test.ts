@@ -43,7 +43,7 @@ test('Wayne Waters content version round-trips all 32 unit and Dynamite bit comb
 
       const completedIds = completedIdsForSnapshot(snapshot);
       const progressSnapshot = dakota08CampaignUnlockSnapshotFor(completedIds);
-      assert.deepEqual(progressSnapshot.unitUnlocks, snapshot.unitUnlocks);
+      assert.deepEqual(progressSnapshot.unitUnlocks, { ...snapshot.unitUnlocks, globalLevel: 38 });
       assert.equal(progressSnapshot.dynamiteUnlocked, dynamiteUnlocked || snapshot.unitUnlocks.grandpa,
         'the Grandfather milestone at level 30 also unlocks Dynamite');
 
