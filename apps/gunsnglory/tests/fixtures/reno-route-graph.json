@@ -1,0 +1,1293 @@
+{
+  "resource": "res/raw/td_map_46.tdm",
+  "dimensions": [
+    32,
+    24
+  ],
+  "summary": {
+    "spawnCount": 4,
+    "redirectCount": 77,
+    "exitCount": 4,
+    "uniqueDirectedEdgeCount": 85,
+    "completeSpawnToExitPathCount": 18,
+    "intermediateVisitsByRawTile": {
+      "32": 55,
+      "80": 2,
+      "88": 4
+    }
+  },
+  "spawns": [
+    {
+      "actionId": 0,
+      "tile": 40,
+      "cell": [
+        19,
+        0
+      ],
+      "direction": "south"
+    },
+    {
+      "actionId": 1,
+      "tile": 41,
+      "cell": [
+        20,
+        0
+      ],
+      "direction": "south"
+    },
+    {
+      "actionId": 2,
+      "tile": 42,
+      "cell": [
+        31,
+        7
+      ],
+      "direction": "west"
+    },
+    {
+      "actionId": 3,
+      "tile": 43,
+      "cell": [
+        31,
+        8
+      ],
+      "direction": "west"
+    }
+  ],
+  "exits": [
+    [
+      0,
+      15
+    ],
+    [
+      0,
+      16
+    ],
+    [
+      8,
+      23
+    ],
+    [
+      9,
+      23
+    ]
+  ],
+  "routesPerSpawnToExits": [
+    [
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ]
+  ],
+  "edges": [
+    {
+      "from": {
+        "tile": 40,
+        "x": 19,
+        "y": 0
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 19,
+        "y": 2
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 41,
+        "x": 20,
+        "y": 0
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 20,
+        "y": 3
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 18,
+        "y": 2
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 18,
+        "y": 3
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 19,
+        "y": 2
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 18,
+        "y": 2
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 17,
+        "y": 3
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 17,
+        "y": 4
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 18,
+        "y": 3
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 17,
+        "y": 3
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 19,
+        "y": 3
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 19,
+        "y": 4
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 20,
+        "y": 3
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 19,
+        "y": 3
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 16,
+        "y": 4
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 16,
+        "y": 6
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 17,
+        "y": 4
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 16,
+        "y": 4
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 18,
+        "y": 4
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 18,
+        "y": 5
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 19,
+        "y": 4
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 18,
+        "y": 4
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 17,
+        "y": 5
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 17,
+        "y": 7
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 18,
+        "y": 5
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 17,
+        "y": 5
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 15,
+        "y": 6
+      },
+      "direction": "south",
+      "to": {
+        "tile": 60,
+        "x": 15,
+        "y": 10
+      },
+      "steps": 4
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 16,
+        "y": 6
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 15,
+        "y": 6
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 16,
+        "y": 7
+      },
+      "direction": "south",
+      "to": {
+        "tile": 60,
+        "x": 16,
+        "y": 10
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 17,
+        "y": 7
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 16,
+        "y": 7
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 28,
+        "y": 7
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 28,
+        "y": 8
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 29,
+        "y": 7
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 28,
+        "y": 7
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 42,
+        "x": 31,
+        "y": 7
+      },
+      "direction": "west",
+      "to": {
+        "tile": 54,
+        "x": 29,
+        "y": 7
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 27,
+        "y": 8
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 27,
+        "y": 9
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 28,
+        "y": 8
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 27,
+        "y": 8
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 29,
+        "y": 8
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 29,
+        "y": 9
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 43,
+        "x": 31,
+        "y": 8
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 29,
+        "y": 8
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 26,
+        "y": 9
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 26,
+        "y": 10
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 27,
+        "y": 9
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 26,
+        "y": 9
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 28,
+        "y": 9
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 28,
+        "y": 10
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 29,
+        "y": 9
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 28,
+        "y": 9
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 8,
+        "y": 10
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 8,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 15,
+        "y": 10
+      },
+      "direction": "south",
+      "to": {
+        "tile": 60,
+        "x": 15,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 15,
+        "y": 10
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 8,
+        "y": 10
+      },
+      "steps": 7
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 16,
+        "y": 10
+      },
+      "direction": "south",
+      "to": {
+        "tile": 60,
+        "x": 16,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 16,
+        "y": 10
+      },
+      "direction": "west",
+      "to": {
+        "tile": 60,
+        "x": 15,
+        "y": 10
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 26,
+        "y": 10
+      },
+      "direction": "west",
+      "to": {
+        "tile": 60,
+        "x": 16,
+        "y": 10
+      },
+      "steps": 10
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 27,
+        "y": 10
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 27,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 28,
+        "y": 10
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 27,
+        "y": 10
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 7,
+        "y": 11
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 7,
+        "y": 12
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 8,
+        "y": 11
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 7,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 9,
+        "y": 11
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 9,
+        "y": 12
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 15,
+        "y": 11
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 15,
+        "y": 13
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 15,
+        "y": 11
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 9,
+        "y": 11
+      },
+      "steps": 6
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 16,
+        "y": 11
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 16,
+        "y": 14
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 60,
+        "x": 16,
+        "y": 11
+      },
+      "direction": "west",
+      "to": {
+        "tile": 60,
+        "x": 15,
+        "y": 11
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 27,
+        "y": 11
+      },
+      "direction": "west",
+      "to": {
+        "tile": 60,
+        "x": 16,
+        "y": 11
+      },
+      "steps": 11
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 4,
+        "y": 12
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 4,
+        "y": 13
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 7,
+        "y": 12
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 4,
+        "y": 12
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 8,
+        "y": 12
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 8,
+        "y": 13
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 9,
+        "y": 12
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 8,
+        "y": 12
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 3,
+        "y": 13
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 3,
+        "y": 14
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 4,
+        "y": 13
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 3,
+        "y": 13
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 5,
+        "y": 13
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 5,
+        "y": 14
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 8,
+        "y": 13
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 5,
+        "y": 13
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 14,
+        "y": 13
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 14,
+        "y": 15
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 15,
+        "y": 13
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 14,
+        "y": 13
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 2,
+        "y": 14
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 2,
+        "y": 15
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 3,
+        "y": 14
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 2,
+        "y": 14
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 4,
+        "y": 14
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 4,
+        "y": 15
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 5,
+        "y": 14
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 4,
+        "y": 14
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 15,
+        "y": 14
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 15,
+        "y": 16
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 16,
+        "y": 14
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 15,
+        "y": 14
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 2,
+        "y": 15
+      },
+      "direction": "west",
+      "to": {
+        "tile": 48,
+        "x": 0,
+        "y": 15
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 3,
+        "y": 15
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 3,
+        "y": 16
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 4,
+        "y": 15
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 3,
+        "y": 15
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 13,
+        "y": 15
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 13,
+        "y": 16
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 14,
+        "y": 15
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 13,
+        "y": 15
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 3,
+        "y": 16
+      },
+      "direction": "west",
+      "to": {
+        "tile": 48,
+        "x": 0,
+        "y": 16
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 11,
+        "y": 16
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 11,
+        "y": 18
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 13,
+        "y": 16
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 11,
+        "y": 16
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 14,
+        "y": 16
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 14,
+        "y": 17
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 15,
+        "y": 16
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 14,
+        "y": 16
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 13,
+        "y": 17
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 13,
+        "y": 18
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 14,
+        "y": 17
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 13,
+        "y": 17
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 10,
+        "y": 18
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 10,
+        "y": 19
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 11,
+        "y": 18
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 10,
+        "y": 18
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 12,
+        "y": 18
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 12,
+        "y": 20
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 13,
+        "y": 18
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 12,
+        "y": 18
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 9,
+        "y": 19
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 9,
+        "y": 20
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 10,
+        "y": 19
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 9,
+        "y": 19
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 8,
+        "y": 20
+      },
+      "direction": "south",
+      "to": {
+        "tile": 48,
+        "x": 8,
+        "y": 23
+      },
+      "steps": 3
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 9,
+        "y": 20
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 8,
+        "y": 20
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 10,
+        "y": 20
+      },
+      "direction": "south",
+      "to": {
+        "tile": 54,
+        "x": 10,
+        "y": 21
+      },
+      "steps": 1
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 12,
+        "y": 20
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 10,
+        "y": 20
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 53,
+        "x": 9,
+        "y": 21
+      },
+      "direction": "south",
+      "to": {
+        "tile": 48,
+        "x": 9,
+        "y": 23
+      },
+      "steps": 2
+    },
+    {
+      "from": {
+        "tile": 54,
+        "x": 10,
+        "y": 21
+      },
+      "direction": "west",
+      "to": {
+        "tile": 53,
+        "x": 9,
+        "y": 21
+      },
+      "steps": 1
+    }
+  ]
+}

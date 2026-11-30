@@ -237,6 +237,12 @@ import {
   bombingtonUnlockSnapshotFromContentVersion,
 } from '../content/bombington-content-version';
 import { nevada02CampaignId } from '../content/nevada-02-identity';
+import { createNevada03CampaignContent, createNevada03CampaignContentFromSnapshot } from '../content/nevada-03-campaign';
+import {
+  nevada03CampaignContentVersionForCompletedScenarioIds,
+  nevada03ContentSnapshotFromCampaignContentVersion,
+} from '../content/nevada-03-content-version';
+import { nevada03CampaignId } from '../content/nevada-03-identity';
 import { nevada01CampaignContentVersion, nevada01CampaignId } from '../content/nevada-01-identity';
 import {
   newMexicoCampaignContentVersionFor,
@@ -295,6 +301,7 @@ const browserScenarios: Readonly<Record<string, ScenarioContent>> = {
   [mississippi20CampaignId]: createMississippi20CampaignContent(),
   [nevada01CampaignId]: createNevada01CampaignContent(),
   [nevada02CampaignId]: createBombingtonCampaignContent(),
+  [nevada03CampaignId]: createNevada03CampaignContent(),
   [cowGulchDefeatContent.id]: cowGulchDefeatContent,
   [cowGulchUpgradeSampleContent.id]: cowGulchUpgradeSampleContent,
   [gamblerUiSampleContent.id]: gamblerUiSampleContent,
@@ -429,6 +436,9 @@ export function getBrowserScenarioContentVersion(
   if (scenarioId === nevada02CampaignId) {
     return bombingtonCampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
   }
+  if (scenarioId === nevada03CampaignId) {
+    return nevada03CampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
+  }
   const scenario = browserScenarios[scenarioId];
   return scenario ? scenario.contentVersion ?? 'unversioned' : undefined;
 }
@@ -479,6 +489,7 @@ export function createBrowserGame(
     [dakota09CampaignId]: createDakota09CampaignContent(completedScenarioIds),
     [dakota10CampaignId]: createDakota10CampaignContent(completedScenarioIds),
     [nevada02CampaignId]: createBombingtonCampaignContent(completedScenarioIds),
+    [nevada03CampaignId]: createNevada03CampaignContent(completedScenarioIds),
     ...scenarioContentOverrides,
   };
   if (legacyReplayContentOverride) {
@@ -854,6 +865,15 @@ export function createBrowserGameForNevada02Replay(contentVersion: string | unde
   if (!snapshot) return createBrowserGame([], undefined, nevada02CampaignId);
   return createBrowserGame([], undefined, undefined, {
     [nevada02CampaignId]: createBombingtonCampaignContentFromSnapshot(snapshot),
+  });
+}
+
+/** Replay import rebuilds Reno from the recorded effective Salesman unlock state. */
+export function createBrowserGameForNevada03Replay(contentVersion: string | undefined) {
+  const snapshot = nevada03ContentSnapshotFromCampaignContentVersion(contentVersion);
+  if (!snapshot) return createBrowserGame([], undefined, nevada03CampaignId);
+  return createBrowserGame([], undefined, undefined, {
+    [nevada03CampaignId]: createNevada03CampaignContentFromSnapshot(snapshot),
   });
 }
 

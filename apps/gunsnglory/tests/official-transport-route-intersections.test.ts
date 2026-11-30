@@ -230,6 +230,68 @@ test('official same-wave perpendicular transport route intersections are invento
         { number: 8, coveredWagon: true, stagecoach: true },
       ],
     },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [0, 1],
+      cells: [{ x: 15, y: 10 }, { x: 15, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [0, 2],
+      cells: [{ x: 15, y: 10 }, { x: 15, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 3, coveredWagon: true, stagecoach: true },
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [0, 3],
+      cells: [{ x: 15, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [1, 2],
+      cells: [{ x: 16, y: 10 }, { x: 15, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [1, 3],
+      cells: [{ x: 15, y: 11 }, { x: 16, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
+    {
+      level: 43,
+      scenarioId: 'campaign-nevada-03',
+      spawns: [2, 3],
+      cells: [{ x: 15, y: 11 }, { x: 16, y: 11 }],
+      overlappingVehicleWaves: [
+        { number: 2, coveredWagon: true, stagecoach: false },
+        { number: 4, coveredWagon: true, stagecoach: true },
+        { number: 5, coveredWagon: true, stagecoach: true },
+      ],
+    },
   ]);
 
   const bombingtonIntersections = intersections.filter(({ level }) => level === 42);
