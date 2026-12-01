@@ -7,6 +7,57 @@ async function expectCampaignMenuImagesLoaded(page: import('@playwright/test').P
   )].every((image) => image.complete && image.naturalWidth > 0));
 }
 
+async function expectOptionsVisualLayout(page: import('@playwright/test').Page): Promise<void> {
+  const layout = await page.locator('.campaign-options-card').evaluate((card) => {
+    const stage = card.closest('.game-stage')?.getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    const heading = card.querySelector(':scope > h2')?.getBoundingClientRect();
+    const help = card.querySelector<HTMLElement>('[data-testid="options-help"]');
+    const sound = card.querySelector<HTMLElement>('[data-testid="options-sound-toggle"]');
+    if (!stage || !heading || !help || !sound) throw new Error('Options layout is incomplete');
+    const helpBounds = help.getBoundingClientRect();
+    const soundBounds = sound.getBoundingClientRect();
+    return {
+      centerOffsetRatio: Math.abs((bounds.left + bounds.width / 2) - (stage.left + stage.width / 2)) / stage.width,
+      stageWidth: stage.width,
+      cardHeightRatio: bounds.height / stage.height,
+      contentHeightRatio: (soundBounds.bottom - heading.top) / bounds.height,
+      contentCenterOffsetRatio: Math.abs(((heading.top + soundBounds.bottom) / 2) - (bounds.top + bounds.height / 2)) / bounds.height,
+      controlWidthDelta: Math.abs(helpBounds.width - soundBounds.width),
+      controlHeightDelta: Math.abs(helpBounds.height - soundBounds.height),
+      helpHeight: helpBounds.height,
+      soundHeight: soundBounds.height,
+      helpFontSize: getComputedStyle(help).fontSize,
+      soundFontSize: getComputedStyle(sound).fontSize,
+      headingHeight: heading.height,
+      cardHeight: bounds.height,
+      helpColor: getComputedStyle(help).color,
+      soundColor: getComputedStyle(sound).color,
+      helpFontFamily: getComputedStyle(help).fontFamily,
+      soundFontFamily: getComputedStyle(sound).fontFamily,
+      helpTextShadow: getComputedStyle(help).textShadow,
+      soundTextShadow: getComputedStyle(sound).textShadow,
+      overflowing: card.scrollHeight > card.clientHeight + 1,
+    };
+  });
+
+  expect(layout.centerOffsetRatio).toBeLessThan(0.01);
+  const narrowStage = layout.stageWidth < 500;
+  expect(layout.cardHeightRatio, JSON.stringify(layout)).toBeLessThan(narrowStage ? 1 : 0.5);
+  expect(layout.contentHeightRatio, JSON.stringify(layout)).toBeGreaterThanOrEqual(narrowStage ? 0.65 : 0.55);
+  expect(layout.contentHeightRatio, JSON.stringify(layout)).toBeLessThanOrEqual(narrowStage ? 0.9 : 0.75);
+  expect(layout.contentCenterOffsetRatio, JSON.stringify(layout)).toBeLessThanOrEqual(0.08);
+  expect(layout.controlWidthDelta).toBeLessThan(1);
+  expect(layout.controlHeightDelta).toBeLessThan(1);
+  expect(layout.helpColor).toBe('rgb(255, 248, 230)');
+  expect(layout.soundColor).toBe('rgb(255, 248, 230)');
+  expect(layout.helpFontFamily).toContain('serif');
+  expect(layout.soundFontFamily).toContain('serif');
+  expect(layout.helpTextShadow).not.toBe('none');
+  expect(layout.soundTextShadow).not.toBe('none');
+  expect(layout.overflowing).toBe(false);
+}
+
 async function expectCampaignOverviewAnchors(page: import('@playwright/test').Page): Promise<void> {
   const layout = await page.locator('.campaign-overview-card').evaluate((card) => {
     const bounds = card.getBoundingClientRect();
@@ -28,6 +79,10 @@ async function expectCampaignOverviewAnchors(page: import('@playwright/test').Pa
       poster: card.querySelector('.campaign-overview-wanted') ? relative('.campaign-overview-wanted') : undefined,
       titleFont: getComputedStyle(card.querySelector('.campaign-overview-title')!).fontFamily,
       descriptionFont: getComputedStyle(card.querySelector('.campaign-level-description')!).fontFamily,
+      descriptionFontSize: Number.parseFloat(getComputedStyle(card.querySelector('.campaign-level-description')!).fontSize),
+      noScoreFontSize: card.querySelector<HTMLElement>('.campaign-overview-no-score')
+        ? Number.parseFloat(getComputedStyle(card.querySelector<HTMLElement>('.campaign-overview-no-score')!).fontSize)
+        : undefined,
       titleAlignment: getComputedStyle(card.querySelector('.campaign-overview-title')!).textAlign,
       descriptionScrollWidth: card.querySelector<HTMLElement>('.campaign-level-description')!.scrollWidth,
       descriptionClientWidth: card.querySelector<HTMLElement>('.campaign-level-description')!.clientWidth,
@@ -49,6 +104,9 @@ async function expectCampaignOverviewAnchors(page: import('@playwright/test').Pa
   expect(layout.back.top).toBeCloseTo(275 / 320, 2);
   expect(layout.titleFont).toContain('serif');
   expect(layout.descriptionFont).toContain('serif');
+  if (layout.noScoreFontSize !== undefined) {
+    expect(layout.noScoreFontSize).toBeCloseTo(layout.descriptionFontSize, 1);
+  }
   expect(layout.titleAlignment).toBe('center');
   expect(layout.descriptionScrollWidth).toBeLessThanOrEqual(layout.descriptionClientWidth + 1);
   expect(layout.playRight).toBeLessThanOrEqual(1.01);
@@ -342,6 +400,8 @@ test('Free Play overview note stays readable in English and Chinese across scree
         description: bounds(description), images: bounds(images),
         detailScrollHeight: detail.scrollHeight, detailClientHeight: detail.clientHeight,
         detailScrollWidth: detail.scrollWidth, detailClientWidth: detail.clientWidth,
+        detailFontSize: Number.parseFloat(getComputedStyle(detail).fontSize),
+        descriptionFontSize: Number.parseFloat(getComputedStyle(description).fontSize),
       };
     });
     const overlap = (a: typeof layout.note, b: typeof layout.note) => (
@@ -355,6 +415,7 @@ test('Free Play overview note stays readable in English and Chinese across scree
     expect(overlap(layout.note, layout.images)).toBe(false);
     expect(layout.detailScrollHeight).toBeLessThanOrEqual(layout.detailClientHeight + 1);
     expect(layout.detailScrollWidth).toBeLessThanOrEqual(layout.detailClientWidth + 1);
+    expect(layout.detailFontSize).toBeCloseTo(layout.descriptionFontSize, 1);
   };
 
   for (const viewport of [
@@ -432,33 +493,7 @@ test('keeps Options to Help and Sound while the experiment lab stays outside the
   await expect(optionsPanel).toBeVisible();
   await expect(page.locator('.campaign-options-card > h2')).toHaveCSS('color', 'rgb(86, 57, 25)');
   await expect(optionsPanel.locator('.campaign-options-card')).toHaveCSS('background-image', /gng_hud_2_textbox_large\.png/);
-  const optionsLayout = await optionsPanel.locator('.campaign-options-card').evaluate((card) => {
-    const stage = card.closest('.game-stage');
-    const bounds = card.getBoundingClientRect();
-    const stageBounds = stage?.getBoundingClientRect();
-    const heading = card.querySelector(':scope > h2')?.getBoundingClientRect();
-    const help = card.querySelector<HTMLElement>('[data-testid="options-help"]')?.getBoundingClientRect();
-    const sound = card.querySelector<HTMLElement>('[data-testid="options-sound-toggle"]')?.getBoundingClientRect();
-    if (!stageBounds || !heading || !help || !sound) throw new Error('Options layout is incomplete');
-    return {
-      centerOffsetRatio: Math.abs((bounds.left + bounds.width / 2) - (stageBounds.left + stageBounds.width / 2)) / stageBounds.width,
-      heightRatio: bounds.height / stageBounds.height,
-      headingBottom: heading.bottom,
-      helpTop: help.top,
-      helpBottom: help.bottom,
-      soundTop: sound.top,
-      controlWidthDelta: Math.abs(help.width - sound.width),
-      fontFamily: getComputedStyle(card).fontFamily,
-      overflowing: card.scrollHeight > card.clientHeight + 1,
-    };
-  });
-  expect(optionsLayout.centerOffsetRatio).toBeLessThan(0.01);
-  expect(optionsLayout.heightRatio).toBeLessThan(0.5);
-  expect(optionsLayout.headingBottom).toBeLessThan(optionsLayout.helpTop);
-  expect(optionsLayout.helpBottom).toBeLessThan(optionsLayout.soundTop);
-  expect(optionsLayout.controlWidthDelta).toBeLessThan(1);
-  expect(optionsLayout.fontFamily).toContain('serif');
-  expect(optionsLayout.overflowing).toBe(false);
+  await expectOptionsVisualLayout(page);
   await expect(optionsPanel.getByTestId('options-help')).toHaveCSS('background-image', /gng_startmenu_2_menu_1_button\.png/);
   await expect(optionsPanel.getByTestId('options-sound-toggle')).toHaveAttribute('aria-pressed', 'true');
   await expect(optionsPanel.getByTestId('options-sound-toggle')).toHaveCSS('background-image', /gng_startmenu_2_menu_1_button\.png/);
@@ -615,6 +650,7 @@ test('keeps Options and the external simulation speed usable on a narrow phone w
   await page.getByTestId('menu-options').click();
   await expect(page.getByTestId('menu-sound')).toBeVisible();
   await expect(page.getByTestId('options-sound-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await expectOptionsVisualLayout(page);
   await page.getByTestId('game-options').getByTestId('campaign-menu-back').click();
   const speed = page.getByTestId('simulation-speed');
   await speed.scrollIntoViewIfNeeded();
@@ -635,5 +671,6 @@ test('keeps Options and the external simulation speed usable on a narrow phone w
   await expect(page.getByTestId('options-sound-toggle')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('menu-sound')).toBeVisible();
   await expect(page.getByTestId('campaign-menu-back')).toHaveAttribute('aria-label', '返回');
+  await expectOptionsVisualLayout(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 });

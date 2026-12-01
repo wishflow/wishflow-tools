@@ -29,8 +29,15 @@ async function expectMapHireDesignGeometry(page: import('@playwright/test').Page
     const portraitBounds = rect('.map-hire-portrait');
     const confirm = rect('[data-testid="confirm-map-hire"]');
     const cancel = rect('[data-testid="cancel-map-hire"]');
+    const confirmLabel = dialog.querySelector<HTMLElement>('[data-testid="confirm-map-hire"] span');
+    const cancelLabel = dialog.querySelector<HTMLElement>('[data-testid="cancel-map-hire"] span');
     return {
       ratio: panel.width / panel.height,
+      dialogFont: getComputedStyle(dialog).fontFamily,
+      titleFont: getComputedStyle(dialog.querySelector('[data-testid="map-hire-confirmation-title"]')!).fontFamily,
+      detailFont: details ? getComputedStyle(details).fontFamily : '',
+      confirmLabelClipPath: confirmLabel ? getComputedStyle(confirmLabel).clipPath : '',
+      cancelLabelClipPath: cancelLabel ? getComputedStyle(cancelLabel).clipPath : '',
       title,
       detail,
       price,
@@ -47,6 +54,13 @@ async function expectMapHireDesignGeometry(page: import('@playwright/test').Page
   });
 
   expect(geometry.ratio).toBeCloseTo(384 / 272, 2);
+  expect(geometry.dialogFont).not.toContain('Arial');
+  expect(geometry.dialogFont).not.toContain('sans-serif');
+  expect(geometry.dialogFont).toContain('serif');
+  expect(geometry.titleFont).not.toContain('Arial');
+  expect(geometry.detailFont).not.toContain('Arial');
+  expect(geometry.confirmLabelClipPath).toBe('inset(50%)');
+  expect(geometry.cancelLabelClipPath).toBe('inset(50%)');
   expect(geometry.portraitNaturalWidth).toBeGreaterThan(0);
   expect(geometry.portrait.left).toBeCloseTo(230 / 384, 2);
   expect(geometry.portrait.top).toBeCloseTo(0, 2);
@@ -89,6 +103,8 @@ test('formal Cow Gulch only offers map hires for selected sleeping units', async
   await expect(page.getByTestId('map-hire-confirmation-price-label')).toHaveText('Price:');
   await expect(page.getByTestId('map-hire-confirmation-price')).toHaveText('$ 75');
   await expectMapHireDesignGeometry(page);
+  await expect(page.getByTestId('cancel-map-hire')).toHaveAttribute('aria-label', 'OK');
+  await expect(page.getByTestId('confirm-map-hire')).toHaveAttribute('aria-label', 'Hire');
   await expect(page.getByTestId('confirm-map-hire')).toBeHidden();
   await expectInteractiveGameOverlay(page, 'map-hire', 'map-hire-confirmation', '[data-testid="cancel-map-hire"]');
   await expect(page.getByTestId('map-hire-status')).toBeEmpty();
@@ -111,6 +127,7 @@ test('formal Cow Gulch only offers map hires for selected sleeping units', async
   await clickCanvasPoint(page, cowGulchMarkerPoint(3, 6));
   await expect(page.getByTestId('map-hire-confirmation-title')).toHaveText('亡命枪手');
   await expectMapHireDesignGeometry(page);
+  await expect(page.getByTestId('cancel-map-hire')).toHaveAttribute('aria-label', '确定');
   await page.getByTestId('cancel-map-hire').click();
   await page.getByRole('button', { name: '切换界面语言为英文' }).click();
 });

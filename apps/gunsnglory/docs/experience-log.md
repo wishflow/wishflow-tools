@@ -470,13 +470,27 @@ M39 又重现了同一测试基线遗漏：Level 38 接入目录后，首轮完�
 
 ## Options 应随内容大小布局，按钮字号不能被菜单默认值覆盖
 
-**状态：已改为紧凑居中面板；桌面、手机竖屏/横屏和中英文定向检查通过。**
+**状态：已修复并补上 computed-style 与桌面/手机双语视觉验收。**
 
 - **表现与复现：**Options 页面只有 Help 和 Sound 两项，却使用接近全屏的大羊皮纸框，控件挤在上方的小区域，下面留出大块空白；木按钮文字也比原版菜单显得过小。
 - **根因与证据：**网页 `.campaign-options-card` 固定占父层70%高度，而 `renderOptionsPanelView()` 只放标题、Help 和 Sound。APK `dialog_options.xml` 将实际选项放入 AlertDialog 的竖向内容列，并未使用全屏固定高度的面板。另有 `.game-menu-panel button { font: inherit }`，其选择器优先级高于单独的 `.campaign-options-help/.campaign-options-sound`；只给后两者写 `font-size` 不会生效，旧测试只检查背景和控件可见，未检测实际字号、按钮间距或面板比例。
 - **漏测点：**背景图正确、按钮存在不代表控件布局合适；测试没有验证面板相对游戏框的尺寸，也没测标题、按钮的垂直顺序和控件宽度。
 - **修复与防回归：**面板改为内容驱动、居中显示的羊皮纸卡片，设置合理最大宽度与最小高度；两项木按钮统一宽度并分开排列。通过更高优先级的菜单选择器设定按钮 serif 字体、字号和粗体，避免被 `font: inherit` 复位。`t29-campaign-menu.spec.ts` 检查桌面几何、字形和层级；`t40-frame-controls.spec.ts` 检查桌面及手机竖屏/横屏下边界、溢出和中英文排列。
 - **避免重复：**菜单面板新增控件时先按实际内容量决定卡片宽高；定向测试要检查 computed font、边界和纵向间距。遇到样式规则“不生效”，检查 `font` 等 shorthand 和选择器优先级，不要继续叠加相同或更低优先级的声明。
+
+### 菜单视觉检查必须对照 APK 属性，不只对照几何
+
+- **复核基线：**当前 `gunsnglory` 集成源码在本地静音窗口模式下截取了桌面 1280×720、手机 390×844 的英文和中文菜单画面，文件位于 `/private/tmp/gng-ui-baseline/`。原版布局从用户 APK 的 `res/layout/dialog_hire.xml`、`dialog_level_overview.xml`、`dialog_options.xml` 及 `res/values/dimens.xml`、`styles.xml`、`colors.xml` 核对。本次只复核静态布局与本地页面，没有启动 Android。
+- **已证实：**雇佣页显示角色图、名称、对白和价格，但 `.map-hire-confirmation` 把 APK `Theme.GunsAndGloryDialog` 的 serif 字体覆盖成 Arial；网页按钮还把 Hire/Cancel/OK 文案显示在 yes/no 图标下。APK `dialog_hire.xml` 使用 `PsxImageButton`、`but_yes_xml`/`but_no_xml` 及手柄图标，没有网页这些文字。当前低余额截图可见 no 图标下的 OK 标签。
+- **Options 问题与修复结果：**桌面截图 `/private/tmp/gng-ui-baseline/options-desktop-en.png` 可见羊皮纸中两条木按钮过窄、字为黑色且内容集中在卡片中间偏上。DOM 中按钮声明了浅色文字，但高优先级 `.game-menu-panel button { color: inherit }` 将实际 computed color 覆盖为黑色；APK `dialog_options.xml` 使用白色选项文字，原版 `TextAppearance` 及木按钮样式也采用 serif/阴影。旧测试只断言居中、字体族、控件可见和无溢出，未检查 computed color、阴影、控件组占比或截图，因此将“DOM 有 color 声明”误当成视觉已一致。修复在 Options 专用按钮规则中显式覆盖颜色与阴影，并扩大木按钮槽位、平衡羊皮纸内边距；桌面 1280×720 的内容组占面板高 55%–75%，320px 手机的 16:9 舞台实测约 152px 高，窄屏目标改为 65%–90%，面板不得高于舞台或裁切。Help/Sound computed color、serif、阴影及等宽/等高由测试检查；4 项 E2E 覆盖桌面 Options、320px 中英文、主菜单/暂停板返回链与声音状态同步。静音截图 `/private/tmp/gng-ui-baseline/options-desktop-en-after.png`、`options-desktop-zh-after.png`、`options-phone-en-after.png`、`options-phone-zh-after.png`、`options-narrow-en-after.png`、`options-narrow-zh-after.png` 已目视确认。经验：UI E2E 同时检查 DOM 结构、最终 computed style 和截图；声明值或布局盒子不足以证明继承后的显示正确，固定逻辑比例下也要按实际可用高度定义移动端门槛。
+- **Play 页面结论与修复：**当前关卡详情卡为 3:2，归一化锚点与 APK `dialog_level_overview.xml` 的 480×320 设计一致：标题/图像/说明在左列，成绩与 Play 在右列，返回图标在左下。当前源码未复现为坐标错误；不能只因左右布局不对称就移动组件。网页 `.campaign-overview-no-score` 原先用 `2.4cqw`，而左侧描述用 `2.9cqw`；APK 两者都使用 `TextAppearance.WidgetGunsAndGloryDialogTextView`，没有覆盖默认字号。已将无高分正文和 Free Play 提示正文统一到 `2.9cqw`，并由 `t29-campaign-menu.spec.ts` 检查 computed 字号相等及中英文桌面/390×844 窄屏溢出。定向 2 项通过。静音窗口截图 `/private/tmp/gng-ui-baseline/play-desktop-en-after.png`、`play-desktop-zh-after.png`、`play-phone-zh-after.png`、`play-free-desktop-en-after.png`、`play-free-desktop-zh-after.png`、`play-free-phone-zh-after.png` 目视确认锚点不变、右栏与 Free Play 正文比例恢复。此结论不把“相同字号”扩展成所有 Play 页面细节均与原版一致。
+- **漏测与防回归：**E2E 的坐标断言能证明盒子位置，不能证明字体、颜色、图标是否被额外标签破坏或整页视觉重心。每页都要保存截图并核对 APK 对应 XML、style/color 与当前 computed style；若 CSS 继承影响外观，断言子控件自身的 computed style。
+- **雇佣页修复结果：**`.map-hire-confirmation` 已恢复 serif；Yes/No 图标按钮文字改为视觉隐藏的可访问名称，运行时更新 `aria-label`。`t07.spec.ts` 检查实际字体、标签裁切、余额不足的 OK 名称和中文名称；`t37-tech-town-formal.spec.ts` 覆盖余额充足时 Hire/Cancel 图标及无障碍名称。两文件共3项 E2E 与 TypeScript 检查通过。窗口静音截图 `/private/tmp/gng-ui-baseline/hire-desktop-en-after.png`、`hire-phone-en-after.png` 确认对白/价格清楚，图标下方不再有网页文字。该结果只关闭雇佣页本步骤，尚未完成整批发布。
+
+### 定向 Playwright 命令要核对实际收集数量
+
+- **错误路径：**`pnpm run test:e2e -- tests/e2e/t07.spec.ts ...` 将 `--` 一并传给 Playwright CLI；输出意外显示“Running 229 tests”，不是只跑 t07。不能把这种运行当成目标测试的验收结果。
+- **可复用方式：**直接运行 `node --import=tsx ./node_modules/@playwright/test/cli.js test tests/e2e/t07.spec.ts --workers=1`。执行前确认 Playwright 输出的测试数量；本轮 t07 与 t37 文件明确收集并通过3项。
 
 ## UI 图层与全屏弹窗
 
@@ -1016,10 +1030,22 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 
 ## 地图单位解锁阈值不等于完成关卡里程碑
 
-**状态：**Level 42–45 已加入当前关卡上下文，并以 TDM marker、正式 `GameSession` 和回放快照验证；Level 41 保持原先固定内容版本。Level 45 正式关卡接入后，Free Play、结算隔离、正式进度写入和回放快照恢复均有定向回归；公开版仍未包含 Level 45。
+**状态：**Level 42–45 已加入当前关卡上下文，并以 TDM marker、正式 `GameSession` 和回放快照验证；Level 41 保持原先固定内容版本。Level 45 正式关卡接入后，Free Play、结算隔离、正式进度写入和回放快照恢复均有定向回归；Level 45 已发布，内置浏览器交互验收仍未完成。
 
 - **APK 规则：**`GameObjectUnit.isUnlocked(type)` 同时检查当前所选全局关卡阈值和已完成里程碑。Pyromaniac(type 35) 为 `[41,50]`，Salesman(type 36) 为 `[51,60]`；Sniper(type 5) 为 `[31,40]`，Grandpa(type 6) 为 `[21,30]`。前项是达到即可使用的全局关卡，后项是替代解锁条件的完成关卡。
 - **网页根因：**共享 `mississippiUnitUnlocked()` 已实现“里程碑完成或当前关卡达到阈值”，但 Bombington 与 Hoover 的内容快照调用它时没传当前关卡，因此新局只按里程碑过滤单位；Level 42 和 44 的 raw100/101/130 招募标记会在零进度下漏掉。Reno 已按 Level 43 显式保留前几种单位，但其旧内容版本只记录 Salesman 状态，没有记录所选阶段。该差异促成了按阶段记录并验证内容快照的统一约束。
 - **漏测点：**旧用例只切换 `completedScenarioIds` 或手工构造里程碑快照，没有在“目标关卡已达到门槛、对应完成里程碑仍未完成”的新局中逐项比较原始 TDM marker、最终招募单位和 replay 重建。
 - **修复与验证：**Bombington、Reno、Hoover 与 Railroad Crossing 的新局默认上下文分别记录 Level 42、43、44、45；新 replay 内容版本携带所选关卡。旧版无阶段号版本仍可解析并按原单位快照重建；阶段号与关卡身份不符的版本会被拒绝。Level 45 正式内容从零进度检查 raw100/101/130/131，确认 Salesman 未提前开放；正式会话验证开局、八波配置、正式胜利写入 Level45、高分，以及 Free Play 不改战役档案；replay 测试验证恢复录制的单位快照并拒绝未知版本。`nevada-41-45-stage-unlocks.test.ts`、`nevada-05-formal.test.ts` 与关卡回归通过；Level 45 集成 E2E 2项通过，TypeScript 检查通过。
 - **防回归与边界：**内容 builder 必须接收或明确设定当前关卡上下文，并分开保留历史里程碑；每个已登记关卡应从零进度检查 TDM 初始单位和回放重建。新关卡必须从正式目录、Free Play、Progress/结算和 replay factory 验证完整消费链；静态地图 helper 不能替代正式 `ScenarioContent`、真实 `GameSession` 和回放测试。虽然 Level 45 已通过短会话与回放验证，但未完整通关或逐种子穷举；不要把 Pyromaniac 标成永久全局解锁。
+
+## 发布成功与浏览器验收必须分别确认
+
+- **状态：**Level 45 已集成发布。GitHub Actions `46570036416` 的应用测试、共享检查和 Pages 部署均成功；GitHub Pages 与 Cloudflare Pages 的 `build-info.json` 都返回来源 SHA `8e90dcd`。
+- **未完成项：**Codex 内置浏览器打开带来源 SHA 的游戏页时返回 `queued`；当前会话没有可操作的内置浏览器点击或截图工具，因此未完成页面视觉和交互验收。
+- **经验：**Actions 全绿及来源 SHA 一致只能证明测试通过和发布产物版本正确，不能证明页面当前可见、弹窗可点或开局流程正常。将发布视为完成前，仍须用内置浏览器执行代表性交互；工具不可用时明确保留未完成状态，不使用外部 Chrome DevTools 或测试截图替代。
+
+## 不能用提交祖先关系代替行为比对
+
+- **表现：**检查 `codex/gng-ui-fidelity-current` 时发现旧提交 `2f1d96a` 不属于当前 `gunsnglory` 祖先链，据此一度误报马车双轴修复未集成。
+- **实际状态：**当前集成版和公开版已有同一行为：`enemy-route.ts` 保留 APK `fullX/fullY` 差，`gng-rules-22` 记录规则变更；完整 Fort Kaboom seed 6 轨迹/绘制帧及五关正式岔路矩阵覆盖了相关逻辑。实现经后续独立提交进入，而非保留旧提交 SHA。
+- **根因与防回归：**只查 `git branch --contains <commit>` 不能判断功能是否存在。遇到分支分叉，须继续比较当前实现符号、规则版本、行为测试和发布来源；只有语义与覆盖均缺失，才能判定功能未集成。报告中区分“提交没被合并”和“行为没进入目标分支”。
