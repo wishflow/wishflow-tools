@@ -89,6 +89,10 @@ test('opens formal Tech Town from the campaign and hires a real map unit in a mu
   await clickMapCell(page, { x: 15, y: 5 });
   await expect(page.getByTestId('selection-status')).toHaveText('Gunslinger is waiting to be hired · Cell (16, 6)');
   await expect(page.getByTestId('map-hire-confirmation')).toBeVisible();
+  const hireButton = page.getByTestId('confirm-map-hire');
+  await expect(hireButton).toHaveAttribute('aria-label', 'Hire');
+  await expect(hireButton.locator('span')).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(page.getByTestId('cancel-map-hire')).toHaveAttribute('aria-label', 'Cancel');
   await page.getByTestId('confirm-map-hire').click();
   await expect(page.getByTestId('map-hire-status')).toHaveText('Gunslinger hired from the map for $75.');
   await expect(page.getByTestId('wave-status')).toContainText('Cash $225');

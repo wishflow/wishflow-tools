@@ -2195,6 +2195,7 @@ function campaignPortraitAssetUrl(filename: string): string {
 function setConfirmationButtonLabel(button: HTMLButtonElement, label: string): void {
   const labelElement = button.querySelector<HTMLElement>('span');
   if (!labelElement) throw new Error(`Confirmation button is missing its label: ${button.dataset.action ?? 'unknown'}`);
+  button.setAttribute('aria-label', label);
   if (labelElement.textContent !== label) labelElement.textContent = label;
 }
 

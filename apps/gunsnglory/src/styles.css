@@ -2687,7 +2687,7 @@ body.gng-game-fullscreen .usagi-widget {
   max-height: none;
   aspect-ratio: 384 / 272;
   overflow: visible;
-  font-family: Arial, sans-serif;
+  font-family: serif;
 }
 
 .map-hire-confirmation .game-confirmation-art {

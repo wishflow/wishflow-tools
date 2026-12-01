@@ -485,6 +485,12 @@ M39 又重现了同一测试基线遗漏：Level 38 接入目录后，首轮完�
 - **已证实：**Options 木按钮文字 computed color 为 `rgb(0, 0, 0)`，因 `.game-menu-panel button { color: inherit }` 继承羊皮纸卡片黑色；APK `dialog_options.xml` 的选项文字指定白色，木按钮主题也用白字和阴影。旧测试检查面板几何、字体族和控件可见性，没有检查按钮文字的计算颜色，因此不足以证明视觉一致。
 - **Play 页面结论：**当前关卡详情卡为 3:2，归一化锚点与 APK `dialog_level_overview.xml` 的 480×320 设计一致：标题/图像/说明在左列，成绩与 Play 在右列，返回图标在左下。当前源码暂未复现为坐标错误；不能只因左右布局不对称就移动组件。字形和用户所见异常页面仍待步骤 3 核实。
 - **漏测与防回归：**E2E 的坐标断言能证明盒子位置，不能证明字体、颜色、图标是否被额外标签破坏或整页视觉重心。每页都要保存截图并核对 APK 对应 XML、style/color 与当前 computed style；若 CSS 继承影响外观，断言子控件自身的 computed style。
+- **雇佣页修复结果：**`.map-hire-confirmation` 已恢复 serif；Yes/No 图标按钮文字改为视觉隐藏的可访问名称，运行时更新 `aria-label`。`t07.spec.ts` 检查实际字体、标签裁切、余额不足的 OK 名称和中文名称；`t37-tech-town-formal.spec.ts` 覆盖余额充足时 Hire/Cancel 图标及无障碍名称。两文件共3项 E2E 与 TypeScript 检查通过。窗口静音截图 `/private/tmp/gng-ui-baseline/hire-desktop-en-after.png`、`hire-phone-en-after.png` 确认对白/价格清楚，图标下方不再有网页文字。该结果只关闭雇佣页本步骤，尚未完成整批发布。
+
+### 定向 Playwright 命令要核对实际收集数量
+
+- **错误路径：**`pnpm run test:e2e -- tests/e2e/t07.spec.ts ...` 将 `--` 一并传给 Playwright CLI；输出意外显示“Running 229 tests”，不是只跑 t07。不能把这种运行当成目标测试的验收结果。
+- **可复用方式：**直接运行 `node --import=tsx ./node_modules/@playwright/test/cli.js test tests/e2e/t07.spec.ts --workers=1`。执行前确认 Playwright 输出的测试数量；本轮 t07 与 t37 文件明确收集并通过3项。
 
 ## UI 图层与全屏弹窗
 
