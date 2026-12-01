@@ -1369,7 +1369,7 @@ body.gng-game-fullscreen .usagi-widget {
   overflow: auto;
   border: 0;
   border-radius: 0;
-  padding: 5% 5% 8%;
+  padding: 4% 5%;
   background: var(--campaign-menu-textbox-background) center / 100% 100% no-repeat;
   box-shadow: none;
   color: #000;
@@ -1397,7 +1397,7 @@ body.gng-game-fullscreen .usagi-widget {
 
 .campaign-options-help {
   width: min(84%, 24rem);
-  min-height: 2.6em;
+  min-height: 3.7em;
   margin: 0;
   padding: 0.35em 0.8em;
   border: 0;
@@ -1405,7 +1405,7 @@ body.gng-game-fullscreen .usagi-widget {
   color: #fff8e6;
   background: var(--campaign-menu-button-background) center / 100% 100% no-repeat;
   font-family: serif;
-  font-size: clamp(13px, 3.4cqw, 18px);
+  font-size: clamp(14px, 3.4cqw, 18px);
   font-weight: 700;
   text-shadow: 0 1px 2px #301b0e;
 }
@@ -1416,23 +1416,25 @@ body.gng-game-fullscreen .usagi-widget {
   align-items: center;
   gap: 0.35em 0.65em;
   width: min(84%, 24rem);
-  min-height: 2.6em;
+  min-height: 3.7em;
   margin: 0;
   border: 0;
   border-radius: 0;
   color: #fff8e6;
   background: var(--campaign-menu-button-background) center / 100% 100% no-repeat;
   font-family: serif;
-  font-size: clamp(13px, 3.4cqw, 18px);
+  font-size: clamp(14px, 3.4cqw, 18px);
   font-weight: 700;
   text-shadow: 0 1px 2px #301b0e;
 }
 
 .game-menu-panel button.campaign-options-help,
 .game-menu-panel button.campaign-options-sound {
+  color: #fff8e6 !important;
   font-family: serif !important;
-  font-size: clamp(13px, 3.4cqw, 18px) !important;
+  font-size: clamp(14px, 3.4cqw, 18px) !important;
   font-weight: 700 !important;
+  text-shadow: 0 1px 2px #301b0e !important;
 }
 
 .campaign-options-sound img {
@@ -1672,17 +1674,18 @@ body.gng-game-fullscreen .usagi-widget {
 
   body:not(.gng-game-fullscreen) .campaign-options-card {
     width: min(84cqw, 30rem);
-    min-height: clamp(11rem, 44cqh, 14rem);
+    min-height: clamp(8rem, 44cqh, 14rem);
     max-height: 90cqh;
-    padding: 5% 5% 8%;
+    padding: 3% 5%;
   }
 
   .campaign-options-card h2 {
     margin: 0;
   }
 
-  .campaign-options-card .campaign-options-help {
-    min-height: 2.6em;
+  .campaign-options-card .campaign-options-help,
+  .campaign-options-card .campaign-options-sound {
+    min-height: 3em;
   }
 
   body:not(.gng-game-fullscreen) .campaign-help-card {
