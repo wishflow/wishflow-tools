@@ -33,13 +33,13 @@
 
 此前公开版的 Codex 内置浏览器交互验收仍缺 computer-use 控件，`open_in_codex` 返回 queued 不能视为验收。此限制不妨碍本地静态分析和测试，但后续公开发布仍须按发布流程完成版本 SHA 与内置浏览器核验。默认窗口模式、静音；不启动 Android，除非静态证据无法回答具体行为。
 
-Level 45 静态审计已单独提交；随后加入原始 TDM、Nevada 地形/道路派生图层、静态对象/碰撞、招募单位生成器和两列纵向列车的静态场景切片。静态场景定向测试 3/3、路线/移动测试 4/4；加上 Hoover Valley 与共享玩家碰撞回归共 21/21，TypeScript 检查通过。生产 `GameSession` 短程运行验证四个入口的敌军沿 TDM 路线前进，并验证六个 raw 80 桥格、raw 36 悬崖、睡眠招募单位、Saloon 和纵向列车的我方移动边界。该场景尚未登记为可玩关卡，波次、参数、解锁和正式入口仍待下一步接入。
+Level 45 静态审计已单独提交；随后加入原始 TDM、Nevada 地形/道路派生图层、静态对象/碰撞、招募单位生成器和两列纵向列车。静态场景定向测试3/3、路线/移动测试4/4；加上 Hoover Valley 与共享玩家碰撞回归共21/21，TypeScript 检查通过。生产 `GameSession` 短程运行验证四个入口的敌军沿 TDM 路线前进，并验证六个 raw 80 桥格、raw 36 悬崖、睡眠招募单位、Saloon 和纵向列车的我方移动边界。规则、阶段解锁和独立场景 builder 也已接入；该关尚未登记为可玩的战役/Free Play 关卡，下一步是对白、音画与正式浏览器流程接线。
 
 共享解锁快照现已支持可选 `globalLevel`，并将阶段可用门槛与完成里程碑分开。Oregon 01–10（全球关卡 21–30）、Oregon 11 和 Dakota 02–10（Level 31–40）的新局工厂及版本化回放现已加入阶段上下文；新版本记录 `-levelN`，没有阶段号的历史版本仍按原 milestone-only 单位集合重建。两批都逐关对照 TDM 100/101/130/131 招募标记与 `GameSession.units`；历史回放工厂保留原单位集合。Level 21–30 完成 2 项新测试、11 项受影响回归，Level 31–40 完成 2 项新测试、91 项关卡回归，TypeScript 检查通过。后续 Nevada 41–45 状态见下段。
 
-Nevada Level 41–44 的阶段门槛现已核对：Level 41 沿用专用固定内容与回放；Bombington、Reno、Hoover 新局分别记录 Levels 42、43、44，并按阶段开放 Grandpa/Sniper/Pyromaniac；旧版无阶段号回放仍按原单位集合恢复。Level 45 静态单位 builder 已按阶段45检查 raw 100/101/130/131，并确认 Salesman 未到 Level 51 门槛。相关阶段矩阵与旧回放回归共35项通过，TypeScript 检查通过。Railroad Crossing 仍只有静态内容，完整 `ScenarioContent`、正式会话和回放尚未接入。
+Nevada Level 41–45 的阶段门槛现已核对：Level 41 沿用专用固定内容与回放；Bombington、Reno、Hoover 新局分别记录 Levels 42、43、44；Railroad Crossing 记录 Level 45，并按阶段开放 Grandpa/Sniper/Pyromaniac。Salesman 仍未到 Level 51 门槛。旧版 Level 41–44 回放仍按原单位集合恢复；Level 45 新内容版本则固定 milestone 与 Level 45 上下文。阶段矩阵、旧回放、Level 45 rules、builder 和正式 GameSession 定向检查共 50 项通过，TypeScript 检查通过。Level 45 builder 尚未接入浏览器目录、Free Play、Progress 或 replay factory。
 
-Railroad Crossing 的规则模块已加入：Level 45 原始参数行、8 波/24 个十槽敌军请求、APK action 到 spawnPoint 映射、初始经济/奖励箱设置，以及独立的玩家招募池和 Wave 1 SET/SET_MAX 动作。5 项新规则测试与现有静态地图、路线和移动检查合计12项通过，TypeScript 检查通过。当前仍由测试夹具消费这些模块，完整正式关卡 builder、结算与 replay 接线尚未完成。
+Railroad Crossing 的规则模块和独立 ScenarioContent builder 已加入：原始参数行、8 波/24 个十槽敌军请求、APK action 到 spawnPoint 映射、经济与奖励箱、玩家招募池、完整静态场景/两列火车，以及固定 Level 45 的阶段解锁快照。实际正式 GameSession 定向验证了波次入口、雇佣 Gunslinger、Saloon 招募池出兵和敌人受伤；测试会话未产生结算。测试总计15/15通过，TypeScript 检查通过。尚未接入浏览器目录、Free Play、Progress 或 replay factory。
 
 ## 下一批：Level 45 Railroad Crossing
 
@@ -54,10 +54,9 @@ Railroad Crossing 的规则模块已加入：Level 45 原始参数行、8 波/24
 
 | 步骤 | 范围与依赖 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
-| 1. 组装 Level 45 场景内容 | 以 map48 静态场景、既有阶段级解锁、规则模块和已接路线为输入，组装完整 `ScenarioContent`：静态单位、可用单位、两列列车、波次、奖励箱和招募池；本步只建立可独立测试的关卡 builder，暂不登记到 `officialCampaignStages`；不创建 Gambler/Casino。 | 静态 TDM marker、阶段级解锁与实际单位 ID 一一对应；正式规则 `GameSession` 可按 Easy/Medium/Hard 初始化并开始波次；短会话验证四个敌军入口、代表性请求/玩家池生成、伤害和结算状态，不要求通关八波；未完成会话不写入战役结算。 | 待开始 |
-| 2. 接入对白、音画和资源预载 | 加入双语关卡介绍与 8 段对白、8 个 speaker/portrait 映射、APK 已证实的 voice 触发以及 Nevada 环境/战斗音乐选择；把缺失的 `sound_cattle_baron.ogg` 从 APK 原始资源补入应用资源。只核对选择和预载，不播放音效、不做主观试听。 | 英文逐句与 APK 字符串对照，中文完整且不显示原始资源标记；肖像、音乐和语音资源均存在并进入该关预载集合；按波次选择正确语音和循环曲目；默认静音测试不触发音频播放。 | 待步骤 1 |
-| 3. 登记正式关卡、Free Play 与 replay | 将 Level 45 场景接入 browser game 构造器、正式阶段表、地图详情/菜单内容、Free Play、Progress、版本化 replay builder 和资源收集入口；复用已存在的 `campaignCatalog` Level 45 条目，不重复登记目录信息。 | Free Play 可直接启动本关；正式 Campaign 在 Level 44 完成后可进入；详情、标题、关卡图、地区与波次对白来自同一场景身份；档案记录/结算只作用于正式战役；当前版与旧版 replay 都按相应快照重建；无法实现的其它关卡仍保持原禁用状态。 | 待步骤 2 |
-| 4. 批次收尾与发布判断 | 仅在 1–3 完成后运行 Guns’n’Glory 完整检查和适用共享检查，修复失败项后复跑失败项与最终全套；随后按应用分支/发布规则集成。 | `pnpm run test:ci`、根 catalog 检查、`pnpm run build:site` 通过；浏览器检查窗口模式/静音下的菜单、选关、开场对白和代表性地图；部署来源 SHA 与预期一致后再作线上验收。未通过不得报告发布完成。 | 待步骤 3 |
+| 1. 接入对白、音画和资源预载 | 以已组装的 ScenarioContent 为输入，加入双语关卡介绍与 8 段对白、8 个 speaker/portrait 映射、APK 已证实的 voice 触发及 Nevada 环境/战斗音乐选择；从 APK 原始资源补入缺失的 `sound_cattle_baron.ogg`。只核对选择和预载，不播放音效、不做主观试听。 | 英文逐句与 APK 字符串对照，中文完整且不显示原始资源标记；肖像、音乐和语音资源均存在并进入该关预载集合；按波次选择正确语音和循环曲目；默认静音测试不触发音频播放。 | 待开始 |
+| 2. 登记正式关卡、Free Play 与 replay | 将已完成场景接入 browser game 构造器、正式阶段表、地图详情/菜单内容、Free Play、Progress、版本化 replay builder 和资源收集入口；复用已存在的 `campaignCatalog` Level 45 条目，不重复登记目录信息。 | Free Play 可直接启动本关；正式 Campaign 在 Level 44 完成后可进入；详情、标题、关卡图、地区与波次对白来自同一场景身份；档案记录/结算只作用于正式战役；当前版与受支持的历史 replay 都按记录快照重建；未完成的其它关卡仍保持禁用。 | 待步骤 1 |
+| 3. 批次收尾与发布判断 | 仅在 1–2 完成后运行 Guns’n’Glory 完整检查和适用共享检查，修复失败项后复跑失败项与最终全套；随后按应用分支/发布规则集成。 | `pnpm run test:ci`、根 catalog 检查、`pnpm run build:site` 通过；浏览器检查窗口模式/静音下的菜单、选关、开场对白和代表性地图；部署来源 SHA 与预期一致后再作线上验收。未通过不得报告发布完成。 | 待步骤 2 |
 
 ### 关卡实现门槛
 

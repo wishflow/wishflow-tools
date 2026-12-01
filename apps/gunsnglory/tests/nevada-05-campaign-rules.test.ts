@@ -23,10 +23,11 @@ import {
 import { nevada05CampaignUnitPool } from '../src/content/nevada-05-unit-pool';
 import { nevada05CampaignSpawnLocations } from '../src/content/nevada-05-spawn-locations';
 import { nevada05RouteDefinitions, nevada05SpawnPointIdByActionId } from '../src/content/nevada-05-routes';
+import { createNevada05CampaignContent } from '../src/content/nevada-05-campaign';
 import map from '../src/content/nevada-05.json';
 import { createNevada05MapScene } from '../src/content/nevada-05-scene';
 import { createNevada05MapUnits } from '../src/content/nevada-05-units';
-import type { CampaignWaveDefinition, ScenarioContent } from '../src/game';
+import type { CampaignWaveDefinition } from '../src/game';
 import { createGame } from '../src/game';
 
 interface ExpectedWave {
@@ -103,26 +104,6 @@ function waveShape(wave: CampaignWaveDefinition) {
     spawnPools: wave.spawnPools.map(({ spawnPointId, intervalMs, requests }) => (
       [spawnPointId, intervalMs, requests] as const
     )),
-  };
-}
-
-function createRulesScenario(id: string): ScenarioContent {
-  return {
-    id,
-    formalSettlementSupported: true,
-    title: { en: 'Railroad Crossing rules check', zh: '铁路交叉口规则检查' },
-    map: createNevada05MapScene(),
-    originalTileGrid: map.originalTileGrid,
-    units: createNevada05MapUnits(() => true),
-    maxUpgrades: nevada05MaxUpgrades,
-    previewWave: nevada05PreviewWave,
-    campaignWaveCount: nevada05CampaignWaves.length,
-    campaignWaves: nevada05CampaignWaves,
-    campaignUnitPool: nevada05CampaignUnitPool,
-    campaignBonusCratePool: nevada05BonusCratePool,
-    campaignAwesomeEnemyTypeThreshold: nevada05CampaignAwesomeEnemyTypeThreshold,
-    campaignEnemy: nevada05BaseEnemy,
-    campaignEnemyByType: nevada05EnemyByType,
   };
 }
 
@@ -212,8 +193,8 @@ test('Railroad Crossing keeps player pool templates, buildings, and Wave 1 SET/M
   }
 });
 
-test('Railroad Crossing rule fixture starts with APK economy and dispatches a Wave 1 request', async () => {
-  const scenario = createRulesScenario('railroad-crossing-rule-session');
+test('Railroad Crossing production content starts with APK economy and dispatches a Wave 1 request', async () => {
+  const scenario = createNevada05CampaignContent();
   const session = await createGame({ scenarios: { [scenario.id]: scenario } }).open({
     scenarioId: scenario.id,
     mode: 'free',
@@ -247,7 +228,7 @@ test('Railroad Crossing rule fixture starts with APK economy and dispatches a Wa
 });
 
 test('Railroad Crossing difficulty percentages affect first-wave enemy HP', async () => {
-  const scenario = createRulesScenario('railroad-crossing-difficulty-check');
+  const scenario = createNevada05CampaignContent();
   const results: { difficulty: 'easy' | 'medium' | 'hard'; requestType: number; hitPoints: number }[] = [];
 
   for (const difficulty of ['easy', 'medium', 'hard'] as const) {
