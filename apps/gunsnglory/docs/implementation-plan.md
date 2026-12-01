@@ -54,7 +54,7 @@ Railroad Crossing 的规则模块和独立 ScenarioContent builder 已加入：�
 
 | 步骤 | 范围与依赖 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
-| 1. 接入对白、音画和资源预载 | 以已组装的 ScenarioContent 为输入，加入双语关卡介绍与 8 段对白、8 个 speaker/portrait 映射、APK 已证实的 voice 触发及 Nevada 环境/战斗音乐选择；从 APK 原始资源补入缺失的 `sound_cattle_baron.ogg`。只核对选择和预载，不播放音效、不做主观试听。 | 英文逐句与 APK 字符串对照，中文完整且不显示原始资源标记；肖像、音乐和语音资源均存在并进入该关预载集合；按波次选择正确语音和循环曲目；默认静音测试不触发音频播放。 | 待开始 |
+| 1. 接入对白、音画和资源预载 | 扩展 Level 45 双语标题/说明和8段对白数据，记录 `T_CAMPAIGN_45_1..8`、speaker、portrait 及可证实的 voiceSound；第2、7波不绑定专属语音。把六个头像加入初始图片预载；复用 Nevada 环境与三曲循环，按原版零基 wave index 选择；将 `sound_cattle_baron.ogg` 从 APK `res/raw` 原样补到 `public/assets/sounds/`。只验证资源选择、加载与回退，不播放、不试听。 | 测试逐项比对 APK 英文、8个对白资源 ID、speaker/portrait/voice 映射和双语文本；确认六个头像与三首音乐文件可用且头像进入 preload；音频文件与 APK 条目逐字节一致；波次索引0–7选择 `[music_nevada,music_loop3,music_loop4]` 并循环，非法索引拒绝；设置关闭声音时不触发播放。完成后仍未将关卡登记到菜单。 | 待开始 |
 | 2. 登记正式关卡、Free Play 与 replay | 将已完成场景接入 browser game 构造器、正式阶段表、地图详情/菜单内容、Free Play、Progress、版本化 replay builder 和资源收集入口；复用已存在的 `campaignCatalog` Level 45 条目，不重复登记目录信息。 | Free Play 可直接启动本关；正式 Campaign 在 Level 44 完成后可进入；详情、标题、关卡图、地区与波次对白来自同一场景身份；档案记录/结算只作用于正式战役；当前版与受支持的历史 replay 都按记录快照重建；未完成的其它关卡仍保持禁用。 | 待步骤 1 |
 | 3. 批次收尾与发布判断 | 仅在 1–2 完成后运行 Guns’n’Glory 完整检查和适用共享检查，修复失败项后复跑失败项与最终全套；随后按应用分支/发布规则集成。 | `pnpm run test:ci`、根 catalog 检查、`pnpm run build:site` 通过；浏览器检查窗口模式/静音下的菜单、选关、开场对白和代表性地图；部署来源 SHA 与预期一致后再作线上验收。未通过不得报告发布完成。 | 待步骤 2 |
 
