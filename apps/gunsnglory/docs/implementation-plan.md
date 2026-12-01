@@ -27,18 +27,18 @@
 
 ## 当前代码状态
 
-公开版包含到 Level 44 Hoover Valley。本地 `gunsnglory` 已提交 Level 45 Railroad Crossing 正式接入，包含正式战役、Free Play、Progress 结算和 replay；同时包含 TDM 场景、路线/碰撞、两列火车、八波、招募池、解锁快照、双语说明/对白及音画资源。新关仍未发布。
+公开版现已包含 Level 45 Railroad Crossing。关卡接入正式战役、Free Play、Progress 结算和 replay；同时包含 TDM 场景、路线/碰撞、两列火车、八波、招募池、解锁快照、双语说明/对白及音画资源。
 
-Level 45 接入后的定向 Node 检查共 276/276 通过，菜单 E2E 为 2/2，TypeScript 检查通过。批次完整本地检查现已通过：应用 `test:ci` 的 1607 项单测和 229 项 E2E 全通过，应用构建通过；根 `test:catalog` 为 20/20，`build:site` 通过。网页验收保持窗口模式和静音；发布、部署来源 SHA 核对和内置浏览器验收仍待完成。
+Level 45 接入后的定向 Node 检查共 276/276 通过，菜单 E2E 为 2/2，TypeScript 检查通过。批次完整本地检查现已通过：应用 `test:ci` 的 1607 项单测和 229 项 E2E 全通过，应用构建通过；根 `test:catalog` 为 20/20，`build:site` 通过。GitHub Actions `46570036416` 成功，GitHub Pages 与 Cloudflare Pages 的 `build-info.json` 均返回来源 SHA `8e90dcd`。但 Codex 内置浏览器交互验收尚未完成：打开版本化页面的请求返回 queued，当前会话没有可用的内置浏览器点击或截图工具。因此代码已部署，批次验收仍保持未关闭；不得以 CI 和 SHA 检查替代浏览器交互验收。
 
-Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上下文开放 Grandpa、Sniper 和 Pyromaniac，但不得提前开放 Level 51 的 Salesman。历史 Level 41–44 replay 仍按原内容版本重建；Level 45 首个正式版本需记录完整解锁快照。
+Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上下文开放 Grandpa、Sniper 和 Pyromaniac，但不得提前开放 Level 51 的 Salesman。历史 Level 41–44 replay 仍按原内容版本重建；Level 45 首个正式版本已记录完整解锁快照。
 
 ## 当前批次收尾：Level 45 Railroad Crossing
 
 ### 已确认边界
 
 - `campaign-catalog.ts` 将全球关卡 45 命名为 Railroad Crossing，APK 资源映射为 `res/raw/td_map_48.tdm` 和 `gng_levelmap_48.png`。
-- 公开正式目录止于 Level 44；当前工作树的 `officialCampaignStages`、地图矩阵及运行资源已纳入 Level 45 和 `td_map_48.tdm`。原始 APK TDM、正式 map fixture 与公开内容文件逐字节核对后接入。
+- `officialCampaignStages`、地图矩阵及运行资源已纳入 Level 45 和 `td_map_48.tdm`。原始 APK TDM、正式 map fixture 与公开内容文件逐字节核对后接入，且现已部署。
 - APK 的资源编号不等于全局关卡编号：`td_map_45.tdm` 是已实现的 Bombington（全球 Level 42），不能误当 Railroad Crossing。
 - 现有场景、TDM 绘制、路线、波次、单位池、对话、回放与战役目录模块可复用，但不能只因邻关相似就继承参数。
 
@@ -46,7 +46,8 @@ Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上
 
 | 步骤 | 范围与依赖 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
-| 1. 批次收尾与发布判断 | Level 45 正式接入已本地提交；本轮测试基线修正已通过定向测试，待本地提交。定向 Node 276/276、E2E 2/2 和 TypeScript 检查通过。 | 应用 `test:ci`：1607/1607 单测、构建通过、229/229 E2E；根 `test:catalog`：20/20；根 `build:site` 通过。下一步核对集成与发布路径，并在部署来源 SHA 与预期一致后用内置浏览器验收。未完成 SHA 核对和线上验收前，发布状态保持未完成。 | 本地完整检查通过；集成发布待完成 |
+| 1. 批次集成与部署 | Level 45 正式接入及测试基线修正已提交；已 squash 集成到 `master` 并发布。 | 应用 `test:ci`：1607/1607 单测、构建通过、229/229 E2E；根 `test:catalog`：20/20；根 `build:site` 通过；Actions `46570036416` 成功；两处公开 `build-info.json` 来源 SHA 均为 `8e90dcd`。 | 已通过 |
+| 2. 内置浏览器交互验收 | 部署成功后，打开带来源 SHA 的公开游戏页，在窗口模式、静音下检查 Level 45 可选、关卡说明/开局对白、地图和 HUD；只做代表性开局，不通关。 | 必须在 Codex 内置浏览器实际看到页面并完成至少一次代表性交互；记录结果。若工具未连接，保留为阻塞，不用外部 Chrome DevTools 或自动化截图冒充内置浏览器验收。 | 未完成：页面打开请求 queued，当前会话无可用交互工具 |
 ### 关卡实现门槛
 
 - 若后续实现发现地图图层、路线、单位生成、波次或数值的核心来源缺失，先补研究并更新问题记录；不根据菜单缩略图、邻关数值或效果猜测原版规则。

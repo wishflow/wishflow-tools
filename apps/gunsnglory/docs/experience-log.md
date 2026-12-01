@@ -1016,10 +1016,16 @@ M32-D1 再次证明，marker 表完成后还要核对仓库内实际资源名：
 
 ## 地图单位解锁阈值不等于完成关卡里程碑
 
-**状态：**Level 42–45 已加入当前关卡上下文，并以 TDM marker、正式 `GameSession` 和回放快照验证；Level 41 保持原先固定内容版本。Level 45 正式关卡接入后，Free Play、结算隔离、正式进度写入和回放快照恢复均有定向回归；公开版仍未包含 Level 45。
+**状态：**Level 42–45 已加入当前关卡上下文，并以 TDM marker、正式 `GameSession` 和回放快照验证；Level 41 保持原先固定内容版本。Level 45 正式关卡接入后，Free Play、结算隔离、正式进度写入和回放快照恢复均有定向回归；Level 45 已发布，内置浏览器交互验收仍未完成。
 
 - **APK 规则：**`GameObjectUnit.isUnlocked(type)` 同时检查当前所选全局关卡阈值和已完成里程碑。Pyromaniac(type 35) 为 `[41,50]`，Salesman(type 36) 为 `[51,60]`；Sniper(type 5) 为 `[31,40]`，Grandpa(type 6) 为 `[21,30]`。前项是达到即可使用的全局关卡，后项是替代解锁条件的完成关卡。
 - **网页根因：**共享 `mississippiUnitUnlocked()` 已实现“里程碑完成或当前关卡达到阈值”，但 Bombington 与 Hoover 的内容快照调用它时没传当前关卡，因此新局只按里程碑过滤单位；Level 42 和 44 的 raw100/101/130 招募标记会在零进度下漏掉。Reno 已按 Level 43 显式保留前几种单位，但其旧内容版本只记录 Salesman 状态，没有记录所选阶段。该差异促成了按阶段记录并验证内容快照的统一约束。
 - **漏测点：**旧用例只切换 `completedScenarioIds` 或手工构造里程碑快照，没有在“目标关卡已达到门槛、对应完成里程碑仍未完成”的新局中逐项比较原始 TDM marker、最终招募单位和 replay 重建。
 - **修复与验证：**Bombington、Reno、Hoover 与 Railroad Crossing 的新局默认上下文分别记录 Level 42、43、44、45；新 replay 内容版本携带所选关卡。旧版无阶段号版本仍可解析并按原单位快照重建；阶段号与关卡身份不符的版本会被拒绝。Level 45 正式内容从零进度检查 raw100/101/130/131，确认 Salesman 未提前开放；正式会话验证开局、八波配置、正式胜利写入 Level45、高分，以及 Free Play 不改战役档案；replay 测试验证恢复录制的单位快照并拒绝未知版本。`nevada-41-45-stage-unlocks.test.ts`、`nevada-05-formal.test.ts` 与关卡回归通过；Level 45 集成 E2E 2项通过，TypeScript 检查通过。
 - **防回归与边界：**内容 builder 必须接收或明确设定当前关卡上下文，并分开保留历史里程碑；每个已登记关卡应从零进度检查 TDM 初始单位和回放重建。新关卡必须从正式目录、Free Play、Progress/结算和 replay factory 验证完整消费链；静态地图 helper 不能替代正式 `ScenarioContent`、真实 `GameSession` 和回放测试。虽然 Level 45 已通过短会话与回放验证，但未完整通关或逐种子穷举；不要把 Pyromaniac 标成永久全局解锁。
+
+## 发布成功与浏览器验收必须分别确认
+
+- **状态：**Level 45 已集成发布。GitHub Actions `46570036416` 的应用测试、共享检查和 Pages 部署均成功；GitHub Pages 与 Cloudflare Pages 的 `build-info.json` 都返回来源 SHA `8e90dcd`。
+- **未完成项：**Codex 内置浏览器打开带来源 SHA 的游戏页时返回 `queued`；当前会话没有可操作的内置浏览器点击或截图工具，因此未完成页面视觉和交互验收。
+- **经验：**Actions 全绿及来源 SHA 一致只能证明测试通过和发布产物版本正确，不能证明页面当前可见、弹窗可点或开局流程正常。将发布视为完成前，仍须用内置浏览器执行代表性交互；工具不可用时明确保留未完成状态，不使用外部 Chrome DevTools 或测试截图替代。
