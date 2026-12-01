@@ -23,6 +23,7 @@ function snapshotForMask(mask: number): MississippiUnitUnlockSnapshot {
     sniper: Boolean(mask & 2),
     pyromaniac: Boolean(mask & 4),
     salesman: Boolean(mask & 8),
+    globalLevel: 28,
   };
 }
 
@@ -52,7 +53,7 @@ test('Colt City snapshot builder reconstructs all 16 global unlock combinations'
     assert.deepEqual(fromProfile, fromSnapshot, 'profile and recorded-snapshot builders share one content shape');
     assert.deepEqual(hireCounts(fromSnapshot), {
       sniper: snapshot.sniper ? 1 : 0,
-      grandpa: snapshot.grandpa ? 2 : 0,
+      grandpa: 2,
       pyromaniac: snapshot.pyromaniac ? 1 : 0,
       salesman: snapshot.salesman ? 1 : 0,
       gambler: snapshot.pyromaniac ? 1 : 0,
@@ -60,7 +61,7 @@ test('Colt City snapshot builder reconstructs all 16 global unlock combinations'
     assert.equal(fromSnapshot.map.decorations?.filter(({ asset }) => asset === 'b_3x2_casino').length,
       snapshot.pyromaniac ? 1 : 0);
     assert.deepEqual(fromSnapshot.gambler?.unlockedPrizeUnitTypes, snapshot.pyromaniac
-      ? [1, 2, 3, 4, ...(snapshot.sniper ? [5] : []), ...(snapshot.grandpa ? [6] : []), 35,
+      ? [1, 2, 3, 4, ...(snapshot.sniper ? [5] : []), 6, 35,
         ...(snapshot.salesman ? [36] : [])]
       : undefined);
     assert.equal(fromSnapshot.campaignUnitPool?.units.find(({ poolType }) => poolType === 2)?.template?.type, 'mexican');
@@ -76,6 +77,7 @@ test('Colt City replay reconstruction uses its recorded snapshot instead of the 
     sniper: false,
     pyromaniac: true,
     salesman: false,
+    globalLevel: 28,
   };
   const recordedCompleted = completedScenarioIdsForMississippiUnitUnlockSnapshot(recordedSnapshot);
   const importerCompleted: string[] = [];
@@ -100,6 +102,7 @@ test('Colt City browser replay factory uses the recorded snapshot and exports it
     sniper: false,
     pyromaniac: true,
     salesman: false,
+    globalLevel: 28,
   };
   const recordedCompleted = completedScenarioIdsForMississippiUnitUnlockSnapshot(recordedSnapshot);
   const version = oregon08CampaignContentVersionFor(recordedCompleted);

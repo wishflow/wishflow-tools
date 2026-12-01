@@ -59,5 +59,5 @@ test('Hoover Valley portraits and Nevada music are bundled and selected by wave'
   assert.match(mainSource, /\.\.\.nevada04CampaignPortraitAssets,/);
   assert.match(mainSource, /if \(scenarioId === nevada04CampaignId\) return nevada04WaveIntros;/);
   assert.match(mainSource, /nevada04BattleMusicForWave\(waveIndex\)/);
-  assert.match(mainSource, /nevada04CampaignId \? nevada04AmbientMusic/);
+  assert.match(mainSource, /session\.startRecord\.scenarioId === nevada04CampaignId\s*\?\s*nevada04AmbientMusic/);
 });

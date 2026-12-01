@@ -5,6 +5,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 import { nevada04CampaignContentVersionPrefix } from './nevada-04-identity';
@@ -34,23 +35,28 @@ export function nevada04CampaignContentVersionFromSnapshot(snapshot: Nevada04Con
   if (!isCanonicalSnapshot(snapshot)) {
     throw new Error('Hoover Valley content snapshot cannot unlock Grandpa while Dynamite remains locked');
   }
+  if (snapshot.globalLevel !== undefined && snapshot.globalLevel !== 44) {
+    throw new Error('Hoover Valley content snapshot must use global Level 44');
+  }
   return `${nevada04CampaignContentVersionPrefix}-${mississippiUnitUnlockVersionSuffix(snapshot)}`
     + `-dynamite${Number(snapshot.dynamiteUnlocked)}`;
 }
 
 export function nevada04ContentSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 44 },
 ): Nevada04ContentSnapshot {
   return {
-    ...mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    ...mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
 
 export function nevada04CampaignContentVersionForCompletedScenarioIds(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 44 },
 ): string {
-  return nevada04CampaignContentVersionFromSnapshot(nevada04ContentSnapshotFor(completedScenarioIds));
+  return nevada04CampaignContentVersionFromSnapshot(nevada04ContentSnapshotFor(completedScenarioIds, context));
 }
 
 /** Rejects unknown, malformed and impossible unlock snapshots in imported replays. */
@@ -59,12 +65,13 @@ export function nevada04ContentSnapshotFromCampaignContentVersion(
 ): Nevada04ContentSnapshot | undefined {
   const prefix = `${nevada04CampaignContentVersionPrefix}-`;
   if (!contentVersion?.startsWith(prefix)) return undefined;
-  const match = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01])-dynamite([01])$/.exec(
+  const match = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01](?:-level[1-9]\d?)?)-dynamite([01])$/.exec(
     contentVersion.slice(prefix.length),
   );
   if (!match) return undefined;
   const unitUnlocks = mississippiUnitUnlockSnapshotFromVersionSuffix(match[1]!);
   if (!unitUnlocks) return undefined;
+  if (unitUnlocks.globalLevel !== undefined && unitUnlocks.globalLevel !== 44) return undefined;
   const snapshot = { ...unitUnlocks, dynamiteUnlocked: match[2] === '1' };
   return isCanonicalSnapshot(snapshot)
     && nevada04CampaignContentVersionFromSnapshot(snapshot) === contentVersion

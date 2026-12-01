@@ -20,9 +20,13 @@ import {
 import { createDakota10DynamiteDefinitionFromSnapshot } from './dakota-10-dynamite';
 import { createDakota10MapScene } from './dakota-10-scene';
 import { createDakota10MapUnitsFromSnapshot } from './dakota-10-units';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
-export function createDakota10CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createDakota10CampaignContentFromSnapshot(dakota10CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createDakota10CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 40 },
+): ScenarioContent {
+  return createDakota10CampaignContentFromSnapshot(dakota10CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export function createDakota10CampaignContentFromSnapshot(

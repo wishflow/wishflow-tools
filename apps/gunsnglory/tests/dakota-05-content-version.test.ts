@@ -92,13 +92,17 @@ test('Ghost Town factory combines map, route rules, units, transport, pool, rewa
 });
 
 test('Ghost Town profile factory derives the four shared unlock bits from their own campaign milestones', () => {
+  const profileSnapshot = (mask: number) => {
+    const snapshot = snapshotForMask(mask);
+    return { ...snapshot, unitUnlocks: { ...snapshot.unitUnlocks, globalLevel: 35 } };
+  };
   const cases = [
-    { completed: [], expected: snapshotForMask(0) },
-    { completed: ['campaign-oregon-10'], expected: snapshotForMask(1) },
-    { completed: ['campaign-dakota-10'], expected: snapshotForMask(2) },
+    { completed: [], expected: profileSnapshot(0) },
+    { completed: ['campaign-oregon-10'], expected: profileSnapshot(1) },
+    { completed: ['campaign-dakota-10'], expected: profileSnapshot(2) },
     {
       completed: [...unlockScenarioIds],
-      expected: snapshotForMask(15),
+      expected: profileSnapshot(15),
     },
   ] as const;
 

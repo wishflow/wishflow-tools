@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createBrowserGame } from '../src/bootstrap/browser';
 import {
   mississippi11LevelElevenCampaignContent,
+  officialCampaignStages,
   railroadRanchLevelNineCampaignContent,
 } from '../src/content/official-campaign';
 import { createGame, type GameView, type UnitView } from '../src/game';
@@ -89,6 +91,64 @@ test('official Mississippi 11 steamer parts draw their original sprites at map c
       'steamboat_4c',
     ], 'the official map tail uses the image selected by its initial fine-X position');
     assertStaticUnitsDrawn(view, steamerUnits, 'Mississippi 11 steamer');
+  } finally {
+    session.close();
+  }
+});
+
+test('official Hoover Valley steamer parts draw from the formal campaign session', async () => {
+  const stage = officialCampaignStages.find(({ globalLevel }) => globalLevel === 44);
+  assert.ok(stage, 'Hoover Valley is registered as formal Level 44');
+  const game = createBrowserGame(officialCampaignStages.map(({ scenarioId }) => scenarioId));
+  const session = await game.open({
+    scenarioId: stage.scenarioId,
+    mode: 'formal',
+    difficulty: 'easy',
+    randomSeed: 44,
+  });
+
+  try {
+    const view = session.observe();
+    const steamerUnits = view.units.filter(({ movementGroupId }) => (
+      movementGroupId === 'nevada-04-steamer-27-10'
+    ));
+    assert.equal(steamerUnits.length, 4);
+    assert.deepEqual(steamerUnits.map(({ type, cell }) => [type, cell.x, cell.y]), [
+      ['steamer-30', 27, 10],
+      ['steamer-31', 28, 10],
+      ['steamer-32', 29, 10],
+      ['steamer-33', 30, 10],
+    ]);
+    assertStaticUnitsDrawn(view, steamerUnits, 'Hoover Valley steamer');
+  } finally {
+    session.close();
+  }
+});
+
+test('official Railroad Crossing trains draw both vertical groups from the formal campaign session', async () => {
+  const stage = officialCampaignStages.find(({ globalLevel }) => globalLevel === 45);
+  assert.ok(stage, 'Railroad Crossing is registered as formal Level 45');
+  const game = createBrowserGame(officialCampaignStages.map(({ scenarioId }) => scenarioId));
+  const session = await game.open({
+    scenarioId: stage.scenarioId,
+    mode: 'formal',
+    difficulty: 'easy',
+    randomSeed: 45,
+  });
+
+  try {
+    const view = session.observe();
+    const trainUnits = view.units.filter(({ type }) => type.startsWith('train-'));
+    const groups = [...new Set(trainUnits.map(({ movementGroupId }) => movementGroupId))].sort();
+    assert.deepEqual(groups, ['nevada-05-vertical-train-1', 'nevada-05-vertical-train-2']);
+    assert.deepEqual([...new Set(trainUnits.map(({ asset }) => asset))].sort(), [
+      'lok_verti_1of2', 'lok_verti_2of2', 'lok_wagon_verti',
+    ]);
+    for (const groupId of groups) {
+      const group = trainUnits.filter(({ movementGroupId }) => movementGroupId === groupId);
+      assert.equal(group.length, 5, `${groupId} has the APK-derived five parts`);
+      assertStaticUnitsDrawn(view, group, groupId);
+    }
   } finally {
     session.close();
   }

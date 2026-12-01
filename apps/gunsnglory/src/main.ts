@@ -41,6 +41,7 @@ import {
   createBrowserGameForNevada02Replay,
   createBrowserGameForNevada03Replay,
   createBrowserGameForNevada04Replay,
+  createBrowserGameForNevada05Replay,
   createBrowserGameForRailroadRanchReplay,
   createBrowserProgress,
   getBrowserScenarioContentVersion,
@@ -243,6 +244,11 @@ import { nevada04CampaignCopy } from './content/nevada-04-campaign-copy';
 import { createNevada04CampaignContent } from './content/nevada-04-campaign';
 import { nevada04CampaignPortraitAssets, nevada04WaveIntros } from './content/nevada-04-wave-intros';
 import { nevada04AmbientMusic, nevada04BattleMusicForWave } from './content/nevada-04-music';
+import { nevada05CampaignId } from './content/nevada-05-identity';
+import { nevada05CampaignCopy } from './content/nevada-05-campaign-copy';
+import { createNevada05CampaignContent } from './content/nevada-05-campaign';
+import { nevada05CampaignPortraitAssets, nevada05WaveIntros } from './content/nevada-05-wave-intros';
+import { nevada05AmbientMusic, nevada05BattleMusicForWave } from './content/nevada-05-music';
 import { collectScenarioImageAssetNames } from './content/scenario-image-assets';
 import { mississippiAmbientMusic, mississippiBattleMusicForWave, type MississippiMusicTrack } from './content/mississippi-music';
 import { mississippi11WaveIntros } from './content/mississippi-11-wave-intros';
@@ -1032,6 +1038,9 @@ const languageMessages = {
       if (scenarioId === nevada04CampaignId) return mode === 'free'
         ? 'Free Play does not change campaign progress or best score.'
         : 'Official Hoover Valley level 44: nine original waves across five entrances. Victory records campaign completion and best score.';
+      if (scenarioId === nevada05CampaignId) return mode === 'free'
+        ? 'Free Play does not change campaign progress or best score.'
+        : 'Official Railroad Crossing level 45: eight original waves across four entrances. Victory records campaign completion and best score.';
       if (scenarioId === cowGulchLevelOneContent.id) return 'Official Cow Gulch level 1: eight original waves. Victory records campaign completion and best score.';
       if (scenarioId === apacheValleyLevelTwoContent.id) return 'Official Apache Valley level 2: six original waves across three routes. Victory records campaign completion and best score.';
       if (scenarioId === cowGulchP1aSampleContent.id) return 'One-wave sandbox sample: test movement, targeting, and combat. It does not complete the official campaign.';
@@ -1346,6 +1355,9 @@ const languageMessages = {
       if (scenarioId === nevada04CampaignId) return mode === 'free'
         ? '自由游玩不会更改战役进度或最高分。'
         : '正式关卡：胡佛谷，第 44 关。包含五个入口上的原版九波；胜利后记录战役完成与最高分。';
+      if (scenarioId === nevada05CampaignId) return mode === 'free'
+        ? '自由游玩不会更改战役进度或最高分。'
+        : '正式关卡：铁路道口，第 45 关。包含四个入口上的原版八波；胜利后记录战役完成与最高分。';
       if (scenarioId === cowGulchLevelOneContent.id) return '正式牛溪谷第 1 关：包含原版 8 波。胜利后记录战役完成状态和最高分。';
       if (scenarioId === apacheValleyLevelTwoContent.id) return '正式阿帕奇山谷第 2 关：包含三条路线上的原版 6 波。胜利后记录战役完成状态和最高分。';
       if (scenarioId === cowGulchP1aSampleContent.id) return '单波沙盒样本：用于检查移动、目标选择和战斗，不计入正式战役通关。';
@@ -2275,7 +2287,8 @@ function campaignMenuLevelScreen(): string {
                                                                             : level.level === 41 ? nevada01CampaignCopy.title[language]
                                                                               : level.level === 42 ? bombingtonCampaignCopy.title[language]
                                                                                 : level.level === 43 ? nevada03CampaignCopy.title[language]
-                                                                                  : level.level === 44 ? nevada04CampaignCopy.title[language] : level.title;
+                                                                              : level.level === 44 ? nevada04CampaignCopy.title[language]
+                                                                                : level.level === 45 ? nevada05CampaignCopy.title[language] : level.title;
     const title = copy.selectLevel(level.level, levelTitle, statusLabel);
     const artName = `gng_levelmap_${String(level.mapFileNumber).padStart(2, '0')}.png`;
     const position = campaignLevelPositions[index];
@@ -2384,7 +2397,8 @@ function campaignMenuOverviewScreen(): string {
                                                                                   : entry.level === 42 ? createBombingtonCampaignContent(completedScenarios)
                                                                                     : entry.level === 43 ? createNevada03CampaignContent(completedScenarios)
                                                                                       : entry.level === 44 ? createNevada04CampaignContent(completedScenarios)
-                                                                                        : createOregon07CampaignContent(completedScenarios);
+                                                                                        : entry.level === 45 ? createNevada05CampaignContent(completedScenarios)
+                                                                                          : createOregon07CampaignContent(completedScenarios);
   const description = entry.level === 1 ? copy.levelOneInfo
     : entry.level === 2 ? copy.levelTwoInfo
       : entry.level === 3 ? copy.levelThreeInfo
@@ -2428,7 +2442,8 @@ function campaignMenuOverviewScreen(): string {
                                                                                 : entry.level === 41 ? nevada01CampaignCopy.overview[language]
                                                                                   : entry.level === 42 ? bombingtonCampaignCopy.overview[language]
                                                                                     : entry.level === 43 ? nevada03CampaignCopy.overview[language]
-                                                                                      : entry.level === 44 ? nevada04CampaignCopy.overview[language] : '';
+                                                                                      : entry.level === 44 ? nevada04CampaignCopy.overview[language]
+                                                                                        : entry.level === 45 ? nevada05CampaignCopy.overview[language] : '';
   const levelDescription = entry.level === 15 ? copy.levelFifteenInfo
     : entry.level === 16 ? copy.levelSixteenInfo
       : entry.level === 17 ? copy.levelSeventeenInfo
@@ -2458,7 +2473,8 @@ function campaignMenuOverviewScreen(): string {
                                                     : entry.level === 41 ? nevada01CampaignCopy.overview[language]
                                                       : entry.level === 42 ? bombingtonCampaignCopy.overview[language]
                                                           : entry.level === 43 ? nevada03CampaignCopy.overview[language]
-                                                            : entry.level === 44 ? nevada04CampaignCopy.overview[language] : description;
+                                                            : entry.level === 44 ? nevada04CampaignCopy.overview[language]
+                                                              : entry.level === 45 ? nevada05CampaignCopy.overview[language] : description;
   const artName = `gng_levelmap_${String(entry.mapFileNumber).padStart(2, '0')}.png`;
   const score = isFreePlayMenuActive()
     ? `<div class="campaign-overview-no-score campaign-overview-free-play-note"><strong>${escapeMenuText(copy.freePlayLabel)}</strong><span>${escapeMenuText(copy.freePlayScoreNote)}</span></div>`
@@ -2510,7 +2526,8 @@ function campaignMenuOverviewScreen(): string {
                                                                       : entry.level === 41 ? nevada01CampaignCopy.title[language]
                                                                         : entry.level === 42 ? bombingtonCampaignCopy.title[language]
                                                                             : entry.level === 43 ? nevada03CampaignCopy.title[language]
-                                                                              : entry.level === 44 ? nevada04CampaignCopy.title[language] : entry.title)}</h2>
+                                                                              : entry.level === 44 ? nevada04CampaignCopy.title[language]
+                                                                                : entry.level === 45 ? nevada05CampaignCopy.title[language] : entry.title)}</h2>
       <div class="campaign-overview-images">
         <img class="campaign-overview-level-art" src="${campaignMenuAssetUrl(artName)}" alt="" aria-hidden="true">
         <img class="campaign-overview-minimap" data-testid="campaign-overview-minimap" data-scenario-id="${escapeMenuText(content.id)}" src="${campaignMenuMinimapDataUrl(content)}" alt="${escapeMenuText(copy.levelNumber(entry.level))} map preview">
@@ -3593,6 +3610,7 @@ function renderStatus(events: readonly GameEvent[] = view.events): void {
       ? language === 'zh' ? '达科他' : 'DAKOTA'
     : officialStage?.scenarioId === nevada01CampaignId || officialStage?.scenarioId === nevada02CampaignId
       || officialStage?.scenarioId === nevada03CampaignId || officialStage?.scenarioId === nevada04CampaignId
+      || officialStage?.scenarioId === nevada05CampaignId
       ? language === 'zh' ? '内华达' : 'NEVADA'
     : officialStage?.scenarioId === oregon01CampaignId
       || officialStage?.scenarioId === oregon02CampaignId
@@ -4189,6 +4207,7 @@ const assetNames = new Set([
     nevada01LevelFortyOneCampaignContent,
     createBombingtonCampaignContent([...allMississippiUnitUnlocks, 'campaign-mississippi-10']),
     createNevada03CampaignContent([...allMississippiUnitUnlocks, 'campaign-mississippi-10', 'campaign-alaska-10']),
+    createNevada05CampaignContent([...allMississippiUnitUnlocks, 'campaign-mississippi-10']),
   ]),
   'pioneer_male',
   'pioneer_female',
@@ -4316,6 +4335,7 @@ const assetNames = new Set([
   ...bombingtonCampaignPortraitAssets,
   ...nevada03CampaignPortraitAssets,
   ...nevada04CampaignPortraitAssets,
+  ...nevada05CampaignPortraitAssets,
 ]);
 const images: Record<string, HTMLImageElement> = {};
 const audioElements = new Map<string, HTMLAudioElement[]>();
@@ -4522,7 +4542,8 @@ function isOfficialNevadaMusicSession(): boolean {
     && (session.startRecord.scenarioId === nevada01CampaignId
       || session.startRecord.scenarioId === nevada02CampaignId
       || session.startRecord.scenarioId === nevada03CampaignId
-      || session.startRecord.scenarioId === nevada04CampaignId);
+      || session.startRecord.scenarioId === nevada04CampaignId
+      || session.startRecord.scenarioId === nevada05CampaignId);
 }
 
 function nevadaAmbientMusicForCurrentSession(): Nevada01MusicTrack {
@@ -4530,7 +4551,9 @@ function nevadaAmbientMusicForCurrentSession(): Nevada01MusicTrack {
     ? bombingtonAmbientMusic
     : session.startRecord.scenarioId === nevada03CampaignId
       ? nevada03AmbientMusic
-      : session.startRecord.scenarioId === nevada04CampaignId ? nevada04AmbientMusic : nevada01AmbientMusic;
+      : session.startRecord.scenarioId === nevada04CampaignId
+        ? nevada04AmbientMusic
+        : session.startRecord.scenarioId === nevada05CampaignId ? nevada05AmbientMusic : nevada01AmbientMusic;
 }
 
 function nevadaBattleMusicForCurrentSession(waveIndex: number): Nevada01MusicTrack {
@@ -4540,7 +4563,9 @@ function nevadaBattleMusicForCurrentSession(waveIndex: number): Nevada01MusicTra
       ? nevada03BattleMusicForWave(waveIndex)
       : session.startRecord.scenarioId === nevada04CampaignId
         ? nevada04BattleMusicForWave(waveIndex)
-        : nevada01BattleMusicForWave(waveIndex);
+        : session.startRecord.scenarioId === nevada05CampaignId
+          ? nevada05BattleMusicForWave(waveIndex)
+          : nevada01BattleMusicForWave(waveIndex);
 }
 
 function isOfficialCampaignMusicSession(): boolean {
@@ -4553,6 +4578,7 @@ function waveIntrosForScenario(scenarioId: string): readonly CampaignWaveIntro[]
   if (scenarioId === nevada02CampaignId) return bombingtonWaveIntros;
   if (scenarioId === nevada03CampaignId) return nevada03WaveIntros;
   if (scenarioId === nevada04CampaignId) return nevada04WaveIntros;
+  if (scenarioId === nevada05CampaignId) return nevada05WaveIntros;
   if (scenarioId === cowGulchLevelOneContent.id) return cowGulchWaveIntros;
   if (scenarioId === apacheValleyLevelTwoContent.id) return apacheValleyWaveIntros;
   if (scenarioId === fortKaboomLevelThreeContent.id) return fortKaboomWaveIntros;
@@ -5127,7 +5153,8 @@ async function replaceSession(request: SessionOpenRequest): Promise<boolean> {
             || request.scenarioId === nevada01CampaignId
             || request.scenarioId === nevada02CampaignId
             || request.scenarioId === nevada03CampaignId
-            || request.scenarioId === nevada04CampaignId)
+            || request.scenarioId === nevada04CampaignId
+            || request.scenarioId === nevada05CampaignId)
             && (campaignProgressView || request.mode === 'free')
             ? createBrowserGame(completedScenarioIds)
             : game;
@@ -5520,6 +5547,11 @@ function gameForReplay(serialized: string) {
     }
     if (parsed.startRecord?.scenarioId === nevada04CampaignId) {
       return createBrowserGameForNevada04Replay(
+        typeof parsed.startRecord.contentVersion === 'string' ? parsed.startRecord.contentVersion : undefined,
+      );
+    }
+    if (parsed.startRecord?.scenarioId === nevada05CampaignId) {
+      return createBrowserGameForNevada05Replay(
         typeof parsed.startRecord.contentVersion === 'string' ? parsed.startRecord.contentVersion : undefined,
       );
     }

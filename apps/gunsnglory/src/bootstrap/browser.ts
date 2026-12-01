@@ -249,6 +249,13 @@ import {
   nevada04ContentSnapshotFromCampaignContentVersion,
 } from '../content/nevada-04-content-version';
 import { nevada04CampaignId } from '../content/nevada-04-identity';
+import { createNevada05CampaignContent, createNevada05CampaignContentFromSnapshot } from '../content/nevada-05-campaign';
+import {
+  nevada05CampaignContentVersionFromSnapshot,
+  nevada05ContentSnapshotFor,
+  nevada05ContentSnapshotFromCampaignContentVersion,
+} from '../content/nevada-05-content-version';
+import { nevada05CampaignId } from '../content/nevada-05-identity';
 import { nevada01CampaignContentVersion, nevada01CampaignId } from '../content/nevada-01-identity';
 import {
   newMexicoCampaignContentVersionFor,
@@ -309,6 +316,7 @@ const browserScenarios: Readonly<Record<string, ScenarioContent>> = {
   [nevada02CampaignId]: createBombingtonCampaignContent(),
   [nevada03CampaignId]: createNevada03CampaignContent(),
   [nevada04CampaignId]: createNevada04CampaignContent(),
+  [nevada05CampaignId]: createNevada05CampaignContent(),
   [cowGulchDefeatContent.id]: cowGulchDefeatContent,
   [cowGulchUpgradeSampleContent.id]: cowGulchUpgradeSampleContent,
   [gamblerUiSampleContent.id]: gamblerUiSampleContent,
@@ -449,6 +457,9 @@ export function getBrowserScenarioContentVersion(
   if (scenarioId === nevada04CampaignId) {
     return nevada04CampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
   }
+  if (scenarioId === nevada05CampaignId) {
+    return nevada05CampaignContentVersionFromSnapshot(nevada05ContentSnapshotFor(completedScenarioIds));
+  }
   const scenario = browserScenarios[scenarioId];
   return scenario ? scenario.contentVersion ?? 'unversioned' : undefined;
 }
@@ -501,6 +512,7 @@ export function createBrowserGame(
     [nevada02CampaignId]: createBombingtonCampaignContent(completedScenarioIds),
     [nevada03CampaignId]: createNevada03CampaignContent(completedScenarioIds),
     [nevada04CampaignId]: createNevada04CampaignContent(completedScenarioIds),
+    [nevada05CampaignId]: createNevada05CampaignContent(completedScenarioIds),
     ...scenarioContentOverrides,
   };
   if (legacyReplayContentOverride) {
@@ -696,42 +708,66 @@ export function createBrowserGameForOregon01Replay(contentVersion: string | unde
       activity4HireBehavior: 'filter-all' as const,
     }
     : undefined;
-  return createBrowserGame(parsed.completedScenarioIds, legacyReplay);
+  return createBrowserGame([], legacyReplay, undefined, {
+    [oregon01CampaignId]: createOregon01CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Cashcow's recorded global hire unlocks. */
 export function createBrowserGameForOregon02Replay(contentVersion: string | undefined) {
   const parsed = parseOregon02ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon02CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon02CampaignId]: createOregon02CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Chinook Woods' recorded global hire unlocks. */
 export function createBrowserGameForOregon03Replay(contentVersion: string | undefined) {
   const parsed = parseOregon03ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon03CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon03CampaignId]: createOregon03CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Fort Echo's recorded global hire unlock snapshot. */
 export function createBrowserGameForOregon04Replay(contentVersion: string | undefined) {
   const parsed = parseOregon04ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon04CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon04CampaignId]: createOregon04CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Dynamite Plains' recorded unit and Dynamite unlock snapshots. */
 export function createBrowserGameForOregon05Replay(contentVersion: string | undefined) {
   const parsed = parseOregon05ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon05CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon05CampaignId]: createOregon05CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import restores Columbia River's recorded unit and Dynamite unlock snapshots. */
 export function createBrowserGameForOregon06Replay(contentVersion: string | undefined) {
   const parsed = parseOregon06ReplayContentVersion(contentVersion);
   if (!parsed) return createBrowserGame([], undefined, oregon06CampaignId);
-  return createBrowserGame(parsed.completedScenarioIds);
+  return createBrowserGame([], undefined, undefined, {
+    [oregon06CampaignId]: createOregon06CampaignContent(parsed.completedScenarioIds, {
+      globalLevel: parsed.globalLevel,
+    }),
+  });
 }
 
 /** Replay import rebuilds Mount Hood from its recorded unlock snapshot, not the current profile. */
@@ -894,6 +930,15 @@ export function createBrowserGameForNevada04Replay(contentVersion: string | unde
   if (!snapshot) return createBrowserGame([], undefined, nevada04CampaignId);
   return createBrowserGame([], undefined, undefined, {
     [nevada04CampaignId]: createNevada04CampaignContentFromSnapshot(snapshot),
+  });
+}
+
+/** Replay import rebuilds Railroad Crossing from its recorded Level 45 unlock snapshot. */
+export function createBrowserGameForNevada05Replay(contentVersion: string | undefined) {
+  const snapshot = nevada05ContentSnapshotFromCampaignContentVersion(contentVersion);
+  if (!snapshot) return createBrowserGame([], undefined, nevada05CampaignId);
+  return createBrowserGame([], undefined, undefined, {
+    [nevada05CampaignId]: createNevada05CampaignContentFromSnapshot(snapshot),
   });
 }
 

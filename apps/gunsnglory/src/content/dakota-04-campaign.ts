@@ -20,9 +20,13 @@ import { createDakota04DynamiteDefinitionFromSnapshot } from './dakota-04-dynami
 import { createDakota04MapScene } from './dakota-04-scene';
 import { createDakota04MapUnitsFromSnapshot } from './dakota-04-units';
 import { createDakota04TrainUnits } from './dakota-04-trains';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
-export function createDakota04CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createDakota04CampaignContentFromSnapshot(dakota04CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createDakota04CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 34 },
+): ScenarioContent {
+  return createDakota04CampaignContentFromSnapshot(dakota04CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export function createDakota04CampaignContentFromSnapshot(

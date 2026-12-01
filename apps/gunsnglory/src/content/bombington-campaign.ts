@@ -21,12 +21,14 @@ import {
   bombingtonUnlockSnapshotFor,
   type BombingtonUnlockSnapshot,
 } from './bombington-content-version';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
 /** Builds the Level 42 scenario from the current profile's original global unlocks. */
 export function createBombingtonCampaignContent(
   completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 42 },
 ): ScenarioContent {
-  return createBombingtonCampaignContentFromSnapshot(bombingtonUnlockSnapshotFor(completedScenarioIds));
+  return createBombingtonCampaignContentFromSnapshot(bombingtonUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 /** Replay and tests pass the recorded snapshot so present-day progress cannot alter the run. */

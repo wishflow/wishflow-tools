@@ -1,6 +1,10 @@
 import type { ScenarioContent } from '../game';
 import map from './oregon-03.json';
-import { mississippiUnitUnlocked, mississippiUnitUnlockSnapshotFor } from './mississippi-unit-unlocks';
+import {
+  mississippiUnitUnlocked,
+  mississippiUnitUnlockSnapshotFor,
+  type MississippiUnitUnlockContext,
+} from './mississippi-unit-unlocks';
 import {
   oregon03CampaignAwesomeEnemyTypeThreshold,
   oregon03BaseEnemy,
@@ -18,14 +22,17 @@ import { oregon03CampaignUnitPool } from './oregon-03-unit-pool';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Chinook Woods from the profile or replay snapshot controlling fresh hires. */
-export function createOregon03CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+export function createOregon03CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 23 },
+): ScenarioContent {
+  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
   const isUnitUnlocked = (unitTypeId: CampaignMapUnitTypeId) => mississippiUnitUnlocked(unitTypeId, unlockSnapshot);
   const { units, scene } = createOregon03MapContent(isUnitUnlocked);
 
   return {
     id: oregon03CampaignId,
-    contentVersion: oregon03CampaignContentVersionFor(completedScenarioIds),
+    contentVersion: oregon03CampaignContentVersionFor(completedScenarioIds, context),
     formalSettlementSupported: true,
     title: oregon03CampaignCopy.title,
     map: scene,

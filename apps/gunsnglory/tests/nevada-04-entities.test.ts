@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createBrowserGame } from '../src/bootstrap/browser';
+import { officialCampaignStages } from '../src/content/official-campaign';
 import { createActiveGunslinger } from '../src/content/new-mexico-unit-entities';
 import map from '../src/content/nevada-04.json';
 import { createNevada04Dynamite } from '../src/content/nevada-04-dynamite';
@@ -131,6 +133,32 @@ test('Hoover Valley steamer has four contiguous APK components in one water move
   assert.equal(new Set(units.map(({ movementGroupId }) => movementGroupId)).size, 1);
   assert.ok(units.every((unit) => unit.movementAxis === 'horizontal' && unit.movementSurface === 'water'));
   assert.ok(units.every(({ collisionBoxFine }) => collisionBoxFine !== undefined));
+});
+
+test('Hoover Valley formal session includes the TDM steamer group', async () => {
+  const stage = officialCampaignStages.find(({ globalLevel }) => globalLevel === 44);
+  assert.ok(stage, 'Hoover Valley is registered as formal Level 44');
+  const game = createBrowserGame(officialCampaignStages.map(({ scenarioId }) => scenarioId));
+  const session = await game.open({
+    scenarioId: stage.scenarioId,
+    mode: 'formal',
+    difficulty: 'easy',
+    randomSeed: 44,
+  });
+
+  try {
+    const steamer = session.observe().units.filter(({ movementGroupId }) => (
+      movementGroupId === 'nevada-04-steamer-27-10'
+    ));
+    assert.deepEqual(steamer.map(({ type, cell }) => [type, cell.x, cell.y]), [
+      ['steamer-30', 27, 10],
+      ['steamer-31', 28, 10],
+      ['steamer-32', 29, 10],
+      ['steamer-33', 30, 10],
+    ]);
+  } finally {
+    session.close();
+  }
 });
 
 test('Hoover Valley static TDM markers generate their APK collision footprints', () => {

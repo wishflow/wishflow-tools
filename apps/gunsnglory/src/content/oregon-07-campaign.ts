@@ -19,11 +19,15 @@ import { oregon07CampaignId } from './oregon-07-identity';
 import { createOregon07DynamiteFromUnlock } from './oregon-07-dynamite';
 import { createOregon07MapContent } from './oregon-07-map-entities';
 import { mississippiUnitUnlocked } from './mississippi-unit-unlocks';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Mount Hood from the current profile or from a recorded replay snapshot. */
-export function createOregon07CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createOregon07CampaignContentFromSnapshot(oregon07CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createOregon07CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 27 },
+): ScenarioContent {
+  return createOregon07CampaignContentFromSnapshot(oregon07CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 /** Rebuilds exact recorded unit/Dynamite visibility without deriving one flag from another. */

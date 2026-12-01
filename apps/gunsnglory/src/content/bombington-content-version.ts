@@ -5,6 +5,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 import { nevada02CampaignContentVersionPrefix } from './nevada-02-identity';
@@ -30,21 +31,26 @@ export function bombingtonCampaignContentVersionFromSnapshot(snapshot: Bombingto
   if (!isCanonicalSnapshot(snapshot)) {
     throw new Error('Bombington content snapshot cannot unlock Grandpa while Dynamite remains locked');
   }
+  if (snapshot.globalLevel !== undefined && snapshot.globalLevel !== 42) {
+    throw new Error('Bombington content snapshot must use global Level 42');
+  }
   return `${nevada02CampaignContentVersionPrefix}-${mississippiUnitUnlockVersionSuffix(snapshot)}`
     + `-dynamite${Number(snapshot.dynamiteUnlocked)}`;
 }
 
 export function bombingtonCampaignContentVersionForCompletedScenarioIds(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 42 },
 ): string {
-  return bombingtonCampaignContentVersionFromSnapshot(bombingtonUnlockSnapshotFor(completedScenarioIds));
+  return bombingtonCampaignContentVersionFromSnapshot(bombingtonUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export function bombingtonUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 42 },
 ): BombingtonUnlockSnapshot {
   return {
-    ...mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    ...mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
@@ -55,12 +61,13 @@ export function bombingtonUnlockSnapshotFromContentVersion(
 ): BombingtonUnlockSnapshot | undefined {
   const prefix = `${nevada02CampaignContentVersionPrefix}-`;
   if (!contentVersion?.startsWith(prefix)) return undefined;
-  const match = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01])-dynamite([01])$/.exec(
+  const match = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01](?:-level[1-9]\d?)?)-dynamite([01])$/.exec(
     contentVersion.slice(prefix.length),
   );
   if (!match) return undefined;
   const unitUnlocks = mississippiUnitUnlockSnapshotFromVersionSuffix(match[1]!);
   if (!unitUnlocks) return undefined;
+  if (unitUnlocks.globalLevel !== undefined && unitUnlocks.globalLevel !== 42) return undefined;
   const snapshot = { ...unitUnlocks, dynamiteUnlocked: match[2] === '1' };
   return isCanonicalSnapshot(snapshot)
     && bombingtonCampaignContentVersionFromSnapshot(snapshot) === contentVersion

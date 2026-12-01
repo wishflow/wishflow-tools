@@ -52,7 +52,7 @@ function emptyRequestContent(completedScenarioIds: readonly string[]): ScenarioC
 function expectedPrizeTypes(mask: number): number[] {
   return [1, 2, 3, 4,
     ...(mask & 2 ? [5] : []),
-    ...(mask & 1 ? [6] : []),
+    6,
     ...(mask & 4 ? [35] : []),
     ...(mask & 8 ? [36] : []),
   ];
@@ -66,7 +66,7 @@ function expectedFreshMapUnits(mask: number, activity5Only = false): { type: str
   const isUnlocked = (unitTypeId: number) => (
     (unitTypeId >= 1 && unitTypeId <= 4)
     || (unitTypeId === 5 && (mask & 2) !== 0)
-    || (unitTypeId === 6 && (mask & 1) !== 0)
+    || (unitTypeId === 6 && ((mask & 1) !== 0 || !activity5Only))
     || ((unitTypeId === 9 || unitTypeId === 35) && (mask & 4) !== 0)
     || (unitTypeId === 36 && (mask & 8) !== 0)
   );
@@ -79,7 +79,7 @@ function expectedFreshMapUnits(mask: number, activity5Only = false): { type: str
 }
 
 test('Eastwood is formal level 21 and unlocks only after Horse Hills', async () => {
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(officialCampaignStages.find(({ globalLevel }) => globalLevel === 21), {
     scenarioId: oregon01CampaignId,
     contentVersion: oregon01CampaignContentVersionFor([]),

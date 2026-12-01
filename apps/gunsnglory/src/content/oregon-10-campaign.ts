@@ -20,11 +20,15 @@ import { createOregon10DynamiteFromUnlock } from './oregon-10-dynamite';
 import { createOregon10MapContent } from './oregon-10-map-entities';
 import { oregon10CampaignUnitPool } from './oregon-10-unit-pool';
 import { mississippiUnitUnlocked } from './mississippi-unit-unlocks';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 
 /** Builds Lumber Mill Hills from the current profile's completed-level unlocks. */
-export function createOregon10CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  return createOregon10CampaignContentFromSnapshot(oregon10CampaignUnlockSnapshotFor(completedScenarioIds));
+export function createOregon10CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 30 },
+): ScenarioContent {
+  return createOregon10CampaignContentFromSnapshot(oregon10CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 /** Rebuilds the exact recorded hire and Dynamite state without consulting another profile. */

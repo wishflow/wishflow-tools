@@ -3,6 +3,7 @@ import {
   mississippiUnitUnlockSnapshotFor,
   mississippiUnitUnlockSnapshotFromVersionSuffix,
   mississippiUnitUnlockVersionSuffix,
+  type MississippiUnitUnlockContext,
   type MississippiUnitUnlockSnapshot,
 } from './mississippi-unit-unlocks';
 
@@ -20,9 +21,10 @@ function contentVersionForSnapshot(snapshot: Oregon11CampaignUnlockSnapshot): st
 
 export function oregon11CampaignUnlockSnapshotFor(
   completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 31 },
 ): Oregon11CampaignUnlockSnapshot {
   return {
-    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds),
+    unitUnlocks: mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel),
     dynamiteUnlocked: isDynamiteUnlocked(completedScenarioIds),
   };
 }
@@ -31,8 +33,11 @@ export function oregon11CampaignContentVersionForSnapshot(snapshot: Oregon11Camp
   return contentVersionForSnapshot(snapshot);
 }
 
-export function oregon11CampaignContentVersionFor(completedScenarioIds: readonly string[]): string {
-  return contentVersionForSnapshot(oregon11CampaignUnlockSnapshotFor(completedScenarioIds));
+export function oregon11CampaignContentVersionFor(
+  completedScenarioIds: readonly string[],
+  context: MississippiUnitUnlockContext = { globalLevel: 31 },
+): string {
+  return contentVersionForSnapshot(oregon11CampaignUnlockSnapshotFor(completedScenarioIds, context));
 }
 
 export interface Oregon11ReplayContentVersion {
@@ -46,7 +51,7 @@ export function parseOregon11ReplayContentVersion(
   if (contentVersion === undefined) return undefined;
   const prefix = `${oregon11ContentVersionPrefix}-`;
   if (!contentVersion.startsWith(prefix)) return undefined;
-  const suffixMatch = /^(grandpa[01]-sniper[01]-pyro[01]-salesman[01])-dynamite([01])$/.exec(
+  const suffixMatch = /^(.+)-dynamite([01])$/.exec(
     contentVersion.slice(prefix.length),
   );
   if (!suffixMatch) return undefined;

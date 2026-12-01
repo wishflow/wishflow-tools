@@ -18,7 +18,7 @@ test('Bombington is formal Level 42 after Labyrinth Gulch and unlocks Reno', asy
     globalLevel: 42,
     requiresCompletedScenarioIds: [nevada01CampaignId],
   });
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(stage?.title, {
     en: `${bombingtonCampaignCopy.title.en} · Level 42`,
     zh: `${bombingtonCampaignCopy.title.zh} · 第 42 关`,

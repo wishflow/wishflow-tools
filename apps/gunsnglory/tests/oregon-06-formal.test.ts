@@ -35,7 +35,7 @@ function completedForMask(mask: number): string[] {
 function expectedHireCounts(mask: number) {
   return {
     sniper: mask & 2 ? 1 : 0,
-    grandpa: mask & 1 ? 3 : 0,
+    grandpa: 3,
     pyromaniac: mask & 4 ? 1 : 0,
     salesman: mask & 8 ? 1 : 0,
   };
@@ -159,7 +159,7 @@ test('Columbia River replay parser rejects missing, malformed, cross-level, and 
 });
 
 test('Columbia River unlocks after level 25, keeps Free Play outside profile progress, and records formal victory', async () => {
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(officialCampaignStages.find(({ globalLevel }) => globalLevel === 26), {
     scenarioId: oregon06CampaignId,
     contentVersion: oregon06CampaignContentVersionFor([]),

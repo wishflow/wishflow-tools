@@ -30,7 +30,7 @@ test('Hoover Valley is formal Level 44 after Reno and enters the canonical campa
     globalLevel: 44,
     requiresCompletedScenarioIds: [nevada03CampaignId],
   });
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(campaignCatalog.find(({ level }) => level === 44), {
     level: 44, regionId: 'nevada', regionTitle: 'Nevada',
     title: nevada04CampaignCopy.title.en, mapFileNumber: 47, titleResourceNumber: 47,
@@ -116,7 +116,8 @@ test('Hoover Valley replay restores the recorded map-unit and Dynamite snapshot'
     assert.equal(session.startRecord.contentVersion, contentVersion);
     assert.equal(session.observe().units.some(({ type }) => type === 'grandpa'), true);
     assert.equal(session.observe().units.some(({ type }) => type === 'sniper'), true);
-    assert.equal(session.observe().units.some(({ type }) => type === 'pyromaniac'), false);
+    assert.equal(session.observe().units.some(({ type }) => type === 'pyromaniac'), true,
+      'global Level 44 makes Pyromaniac hires available before the Level 50 completion milestone');
     assert.equal(session.observe().units.some(({ type }) => type === 'salesman'), false);
   } finally {
     session.close();

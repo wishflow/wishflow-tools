@@ -57,7 +57,7 @@ test('Free Play opens Bombington in any difficulty without changing the campaign
 
   await page.getByTestId('menu-free-play').click();
   await page.getByTestId('campaign-region-nevada').click();
-  await expect(page.getByTestId('campaign-menu-progress')).toContainText('4 implemented levels available');
+  await expect(page.getByTestId('campaign-menu-progress')).toContainText('5 implemented levels available');
   await expect(page.getByTestId('campaign-level-42')).toBeEnabled();
   await expect(page.getByTestId('campaign-level-43')).toBeEnabled();
   await page.getByTestId('campaign-level-42').click();
@@ -110,7 +110,7 @@ test('Free Play opens Reno with the registered map, copy, and Nevada presentatio
 
   await page.getByTestId('menu-free-play').click();
   await page.getByTestId('campaign-region-nevada').click();
-  await expect(page.getByTestId('campaign-menu-progress')).toContainText('4 implemented levels available');
+  await expect(page.getByTestId('campaign-menu-progress')).toContainText('5 implemented levels available');
   await expect(page.getByTestId('campaign-level-43')).toBeEnabled();
   await page.getByTestId('campaign-level-43').click();
 

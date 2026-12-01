@@ -35,6 +35,8 @@ const untestedTrainGroups: readonly TrainMovementCase[] = [
   { level: 37, scenarioId: 'campaign-dakota-07', groupId: 'dakota-07-train-2', partCount: 5, axis: 'horizontal' },
   { level: 37, scenarioId: 'campaign-dakota-07', groupId: 'dakota-07-train-3', partCount: 5, axis: 'horizontal' },
   { level: 37, scenarioId: 'campaign-dakota-07', groupId: 'dakota-07-train-4', partCount: 5, axis: 'horizontal' },
+  { level: 45, scenarioId: 'campaign-nevada-05', groupId: 'nevada-05-vertical-train-1', partCount: 5, axis: 'vertical' },
+  { level: 45, scenarioId: 'campaign-nevada-05', groupId: 'nevada-05-vertical-train-2', partCount: 5, axis: 'vertical' },
 ];
 
 const completedScenarioIds = officialCampaignStages.map(({ scenarioId }) => scenarioId);

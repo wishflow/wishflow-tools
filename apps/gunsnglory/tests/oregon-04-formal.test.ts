@@ -40,7 +40,7 @@ function completedForMask(mask: number): string[] {
 function expectedHireCounts(mask: number) {
   return {
     sniper: mask & 2 ? 1 : 0,
-    grandpa: mask & 1 ? 8 : 0,
+    grandpa: 8,
     pyromaniac: mask & 4 ? 1 : 0,
     salesman: mask & 8 ? 1 : 0,
   };
@@ -220,7 +220,7 @@ test('Fort Echo content builder opens a short GameSession with its source map an
 });
 
 test('Fort Echo is formal level 24 after Chinook Woods; Free Play stays isolated from campaign progress', async () => {
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(officialCampaignStages.find(({ globalLevel }) => globalLevel === 24), {
     scenarioId: oregon04CampaignId,
     contentVersion: oregon04CampaignContentVersionFor([]),

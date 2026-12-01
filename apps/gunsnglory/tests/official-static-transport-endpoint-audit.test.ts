@@ -114,7 +114,7 @@ function classifyEndpoint(
   };
 }
 
-test('official static transport endpoint audit accounts for all 48 groups and 96 source directions', async () => {
+test('official static transport endpoint audit accounts for all 52 groups and 104 source directions', async () => {
   const game = createBrowserGame(officialCampaignStages.map(({ scenarioId }) => scenarioId));
   const counts = new Map<EndpointStop, number>();
   const groupsSeen = new Set<string>();
@@ -157,18 +157,18 @@ test('official static transport endpoint audit accounts for all 48 groups and 96
     }
   }
 
-  assert.equal(groupsSeen.size, 49, 'all formal static train and steamer groups are inventoried');
-  assert.equal(endpointCount, 98, 'both endpoint directions are classified for every group');
+  assert.equal(groupsSeen.size, 52, 'all formal static train and steamer groups are inventoried');
+  assert.equal(endpointCount, 104, 'both endpoint directions are classified for every group');
   assert.deepEqual(Object.fromEntries([...counts].sort(([left], [right]) => left.localeCompare(right))), {
-    'map-edge': 24,
+    'map-edge': 25,
     'rail-buffer-86': 23,
     'rail-buffer-87': 23,
-    'vertical-buffer-94': 9,
-    'vertical-buffer-95': 9,
+    'vertical-buffer-94': 11,
+    'vertical-buffer-95': 11,
     'water-bank-107': 1,
     'water-bank-109': 1,
     'water-bank-110': 2,
     'water-bank-119': 3,
-    'water-bank-127': 3,
+    'water-bank-127': 4,
   });
 });

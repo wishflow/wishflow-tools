@@ -33,7 +33,7 @@ function completedForMask(mask: number): string[] {
 function expectedHireCounts(mask: number) {
   return {
     sniper: mask & 2 ? 1 : 0,
-    grandpa: mask & 1 ? 8 : 0,
+    grandpa: 8,
     pyromaniac: mask & 4 ? 1 : 0,
     salesman: mask & 8 ? 1 : 0,
   };
@@ -129,7 +129,7 @@ test('Chinook Woods replay content version rejects unknown, malformed, and cross
 });
 
 test('Chinook Woods is formal level 23, unlocks after Cashcow, and Free Play does not write progress', async () => {
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(officialCampaignStages.find(({ globalLevel }) => globalLevel === 23), {
     scenarioId: oregon03CampaignId,
     contentVersion: oregon03CampaignContentVersionFor([]),

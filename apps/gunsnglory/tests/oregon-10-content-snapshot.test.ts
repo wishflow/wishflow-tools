@@ -76,6 +76,7 @@ test('Lumber Mill Hills builder reconstructs all 32 canonical unlock snapshots',
 
 test('Lumber Mill Hills profile builder and parser preserve canonical unlock semantics', () => {
   const snapshot = snapshotForMask(0b1_1010);
+  snapshot.unitUnlocks.globalLevel = 30;
   const completedScenarioIds = [
     ...completedScenarioIdsForMississippiUnitUnlockSnapshot(snapshot.unitUnlocks),
     ...(snapshot.dynamiteUnlocked ? ['campaign-mississippi-10'] : []),

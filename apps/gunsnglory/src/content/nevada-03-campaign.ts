@@ -21,12 +21,14 @@ import {
   nevada03ContentSnapshotFor,
   type Nevada03ContentSnapshot,
 } from './nevada-03-content-version';
+import type { MississippiUnitUnlockContext } from './mississippi-unit-unlocks';
 
 /** Builds Reno content using the current profile's effective Level 43 unlock state. */
 export function createNevada03CampaignContent(
   completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 43 },
 ): ScenarioContent {
-  return createNevada03CampaignContentFromSnapshot(nevada03ContentSnapshotFor(completedScenarioIds));
+  return createNevada03CampaignContentFromSnapshot(nevada03ContentSnapshotFor(completedScenarioIds, context));
 }
 
 /** Replay construction passes its recorded effective snapshot, independent of the importing profile. */

@@ -39,7 +39,7 @@ function completedForMask(mask: number): string[] {
 function expectedHireCounts(mask: number) {
   return {
     sniper: mask & 2 ? 1 : 0,
-    grandpa: mask & 1 ? 5 : 0,
+    grandpa: 5,
     pyromaniac: mask & 4 ? 2 : 0,
     salesman: mask & 8 ? 1 : 0,
   };
@@ -136,7 +136,7 @@ test('Dynamite Plains replay versions reject missing, malformed, cross-level, an
 });
 
 test('Dynamite Plains is formal level 25 after Fort Echo; Free Play cannot write campaign progress', async () => {
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(officialCampaignStages.find(({ globalLevel }) => globalLevel === 25), {
     scenarioId: oregon05CampaignId,
     contentVersion: oregon05CampaignContentVersionFor([]),

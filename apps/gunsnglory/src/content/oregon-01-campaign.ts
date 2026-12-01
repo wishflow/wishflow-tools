@@ -1,7 +1,11 @@
 import type { CampaignMapUnitTypeId } from './campaign-map-unit-placements';
 import type { ScenarioContent } from '../game';
 import map from './oregon-01.json';
-import { mississippiUnitUnlocked, mississippiUnitUnlockSnapshotFor } from './mississippi-unit-unlocks';
+import {
+  mississippiUnitUnlocked,
+  mississippiUnitUnlockSnapshotFor,
+  type MississippiUnitUnlockContext,
+} from './mississippi-unit-unlocks';
 import { oregon01CampaignAwesomeEnemyTypeThreshold, oregon01BaseEnemy, oregon01BonusCratePool, oregon01EnemyByType, oregon01MaxUpgrades, oregon01PreviewWave } from './oregon-01-campaign-rules';
 import { oregon01CampaignWaves } from './oregon-01-campaign-waves';
 import { oregon01CampaignCopy } from './oregon-01-campaign-copy';
@@ -10,8 +14,11 @@ import { createOregon01MapContent } from './oregon-01-map-entities';
 import { oregon01CampaignContentVersionFor } from './oregon-01-content-version';
 
 /** Builds Eastwood Forest from the player-unlock snapshot saved with the current profile or replay. */
-export function createOregon01CampaignContent(completedScenarioIds: readonly string[] = []): ScenarioContent {
-  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds);
+export function createOregon01CampaignContent(
+  completedScenarioIds: readonly string[] = [],
+  context: MississippiUnitUnlockContext = { globalLevel: 21 },
+): ScenarioContent {
+  const unlockSnapshot = mississippiUnitUnlockSnapshotFor(completedScenarioIds, context.globalLevel);
   const isUnitUnlocked = (unitTypeId: CampaignMapUnitTypeId) => (
     // The campaign unlocks the Gambler at level 50 alongside the Pyromaniac.
     unitTypeId === 9 ? unlockSnapshot.pyromaniac : mississippiUnitUnlocked(unitTypeId, unlockSnapshot)
@@ -20,7 +27,7 @@ export function createOregon01CampaignContent(completedScenarioIds: readonly str
 
   return {
     id: oregon01CampaignId,
-    contentVersion: oregon01CampaignContentVersionFor(completedScenarioIds),
+    contentVersion: oregon01CampaignContentVersionFor(completedScenarioIds, context),
     formalSettlementSupported: true,
     title: oregon01CampaignCopy.title,
     map: scene,

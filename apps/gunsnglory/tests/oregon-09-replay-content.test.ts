@@ -9,7 +9,7 @@ import { oregon09CampaignId } from '../src/content/oregon-09-identity';
 
 test('Snake River replay factory restores the recorded unlock snapshot instead of the importer profile', async () => {
   const snapshot = {
-    unitUnlocks: { grandpa: true, sniper: false, pyromaniac: true, salesman: false },
+    unitUnlocks: { grandpa: true, sniper: false, pyromaniac: true, salesman: false, globalLevel: 29 },
     dynamiteUnlocked: true,
   };
   const version = oregon09CampaignContentVersionForSnapshot(snapshot);
@@ -18,7 +18,7 @@ test('Snake River replay factory restores the recorded unlock snapshot instead o
   assert.deepEqual(parseOregon09ReplayContentVersion(version)?.snapshot, snapshot);
   assert.equal(getBrowserScenarioContentVersion(oregon09CampaignId, importerCompleted),
     oregon09CampaignContentVersionForSnapshot({
-      unitUnlocks: { grandpa: false, sniper: false, pyromaniac: false, salesman: false },
+      unitUnlocks: { grandpa: false, sniper: false, pyromaniac: false, salesman: false, globalLevel: 29 },
       dynamiteUnlocked: false,
     }));
   assert.notEqual(getBrowserScenarioContentVersion(oregon09CampaignId, importerCompleted), version);

@@ -67,13 +67,14 @@ function hireCounts(content: { units: readonly { type: string; activity?: number
 }
 
 function expectedHireCounts(snapshot: Dakota04CampaignUnlockSnapshot) {
+  const level = snapshot.unitUnlocks.globalLevel ?? 0;
   return {
     gunslinger: 13,
     mexican: 21,
     cannon: 15,
     indian: 5,
-    sniper: Number(snapshot.unitUnlocks.sniper),
-    grandpa: snapshot.unitUnlocks.grandpa ? 5 : 0,
+    sniper: Number(snapshot.unitUnlocks.sniper || level >= 31),
+    grandpa: snapshot.unitUnlocks.grandpa || level >= 21 ? 5 : 0,
     pyromaniac: Number(snapshot.unitUnlocks.pyromaniac),
     salesman: Number(snapshot.unitUnlocks.salesman),
   };
@@ -110,13 +111,17 @@ test('Badlands builder restores all 32 canonical unit and Dynamite snapshots', (
 });
 
 test('Badlands profile builder derives unit and Dynamite unlocks from their own campaign milestones', () => {
+  const profileSnapshot = (mask: number) => {
+    const snapshot = snapshotForMask(mask);
+    return { ...snapshot, unitUnlocks: { ...snapshot.unitUnlocks, globalLevel: 34 } };
+  };
   const cases = [
-    { completed: [], expected: snapshotForMask(0) },
-    { completed: ['campaign-mississippi-10'], expected: snapshotForMask(16) },
-    { completed: ['campaign-oregon-10'], expected: snapshotForMask(17) },
+    { completed: [], expected: profileSnapshot(0) },
+    { completed: ['campaign-mississippi-10'], expected: profileSnapshot(16) },
+    { completed: ['campaign-oregon-10'], expected: profileSnapshot(17) },
     {
       completed: [...unlockScenarioIds, 'campaign-mississippi-10'],
-      expected: snapshotForMask(31),
+      expected: profileSnapshot(31),
     },
   ] as const;
 

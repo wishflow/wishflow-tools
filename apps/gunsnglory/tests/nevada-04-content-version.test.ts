@@ -19,19 +19,19 @@ function scenarioIdForLevel(globalLevel: number): string {
 
 test('Hoover Valley content version records all map-unit and Dynamite unlocks canonically', () => {
   assert.deepEqual(nevada04ContentSnapshotFor([]), {
-    grandpa: false, sniper: false, pyromaniac: false, salesman: false, dynamiteUnlocked: false,
+    grandpa: false, sniper: false, pyromaniac: false, salesman: false, globalLevel: 44, dynamiteUnlocked: false,
   });
   assert.deepEqual(nevada04ContentSnapshotFor([scenarioIdForLevel(20)]), {
-    grandpa: false, sniper: false, pyromaniac: false, salesman: false, dynamiteUnlocked: true,
+    grandpa: false, sniper: false, pyromaniac: false, salesman: false, globalLevel: 44, dynamiteUnlocked: true,
   });
 
   const allMilestones = [20, 30, 40, 50, 60].map(scenarioIdForLevel);
   const snapshot = nevada04ContentSnapshotFor(allMilestones);
   assert.deepEqual(snapshot, {
-    grandpa: true, sniper: true, pyromaniac: true, salesman: true, dynamiteUnlocked: true,
+    grandpa: true, sniper: true, pyromaniac: true, salesman: true, globalLevel: 44, dynamiteUnlocked: true,
   });
   const version = nevada04CampaignContentVersionFromSnapshot(snapshot);
-  assert.equal(version, `${nevada04CampaignContentVersionPrefix}-grandpa1-sniper1-pyro1-salesman1-dynamite1`);
+  assert.equal(version, `${nevada04CampaignContentVersionPrefix}-grandpa1-sniper1-pyro1-salesman1-level44-dynamite1`);
   assert.deepEqual(nevada04ContentSnapshotFromCampaignContentVersion(version), snapshot);
   assert.deepEqual(
     nevada04CompletedScenarioIdsFromContentVersion(version),
@@ -40,8 +40,15 @@ test('Hoover Valley content version records all map-unit and Dynamite unlocks ca
 
   assert.equal(nevada04ContentSnapshotFromCampaignContentVersion(undefined), undefined);
   assert.equal(nevada04ContentSnapshotFromCampaignContentVersion('unknown-version'), undefined);
+  assert.deepEqual(nevada04ContentSnapshotFromCampaignContentVersion(
+    `${nevada04CampaignContentVersionPrefix}-grandpa0-sniper0-pyro0-salesman0-dynamite0`,
+  ), { grandpa: false, sniper: false, pyromaniac: false, salesman: false, dynamiteUnlocked: false },
+  'the old milestone-only version remains readable');
   assert.equal(nevada04ContentSnapshotFromCampaignContentVersion(`${nevada04CampaignContentVersionPrefix}-grandpa1-sniper0-pyro0-salesman0-dynamite0`), undefined);
   assert.equal(nevada04ContentSnapshotFromCampaignContentVersion(`${nevada04CampaignContentVersionPrefix}-grandpa0-sniper0-pyro0-salesman0-dynamite2`), undefined);
+  assert.equal(nevada04ContentSnapshotFromCampaignContentVersion(
+    `${nevada04CampaignContentVersionPrefix}-grandpa0-sniper0-pyro0-salesman0-level61-dynamite0`,
+  ), undefined);
   assert.throws(() => nevada04CampaignContentVersionFromSnapshot({ ...snapshot, dynamiteUnlocked: false }), /cannot unlock Grandpa/i);
 });
 

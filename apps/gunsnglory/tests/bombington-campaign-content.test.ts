@@ -38,7 +38,7 @@ test('Bombington scenario assembles the APK map, units, trains, rules and start 
   assert.equal(content.map.width, 32);
   assert.equal(content.map.height, 24);
   assert.equal(content.originalTileGrid?.length, 24);
-  assert.equal(content.units.length, 19, '15 map units and four train entities are present');
+  assert.equal(content.units.length, 27, '23 stage-available map units and four train entities are present');
   assert.equal(content.campaignWaveCount, 10);
   assert.equal(content.campaignWaves?.length, 10);
   assert.equal(content.campaignUnitPool?.spawnLocations.length, 3);
@@ -57,8 +57,10 @@ test('Bombington scenario derives map hires and Dynamite from the supplied campa
   const level60 = scenarioIdForLevel(60);
   const dynamiteOnly = createBombingtonCampaignContent([level20]);
   assert.equal(dynamiteOnly.dynamite?.unlocked, true);
-  assert.equal(dynamiteOnly.units.some(({ type }) => type === 'grandpa'), false);
-  assert.equal(dynamiteOnly.units.some(({ type }) => type === 'sniper'), false);
+  assert.equal(dynamiteOnly.units.some(({ type }) => type === 'grandpa'), true,
+    'Level 42 makes Grandpa hires available before their completion milestone');
+  assert.equal(dynamiteOnly.units.some(({ type }) => type === 'sniper'), true,
+    'Level 42 makes Sniper hires available before their completion milestone');
 
   const allMilestones = createBombingtonCampaignContent([level20, level30, level40, level50, level60]);
   assert.equal(allMilestones.units.length, 28);
@@ -103,6 +105,7 @@ test('Bombington replay identity encodes every canonical unlock snapshot and rej
             assert.deepEqual(bombingtonUnlockSnapshotFromContentVersion(version), value);
             assert.deepEqual(bombingtonUnlockSnapshotFor(
               bombingtonCompletedScenarioIdsFromContentVersion(version)!,
+              {},
             ), value);
           }
         }
@@ -121,7 +124,7 @@ test('Bombington replay identity encodes every canonical unlock snapshot and rej
   ), /dynamite/i);
   assert.equal(bombingtonCompletedScenarioIdsFromContentVersion(undefined), undefined);
   assert.equal(
-    bombingtonCampaignContentVersionForCompletedScenarioIds([scenarioIdForLevel(20)]),
+    bombingtonCampaignContentVersionForCompletedScenarioIds([scenarioIdForLevel(20)], {}),
     bombingtonCampaignContentVersionFromSnapshot(snapshot(false, false, false, false, true)),
   );
 });
