@@ -470,7 +470,7 @@ M39 又重现了同一测试基线遗漏：Level 38 接入目录后，首轮完�
 
 ## Options 应随内容大小布局，按钮字号不能被菜单默认值覆盖
 
-**状态：先前的紧凑布局调整已完成；近期截图复核发现文字颜色错误，重新打开。**
+**状态：已修复并补上 computed-style 与桌面/手机双语视觉验收。**
 
 - **表现与复现：**Options 页面只有 Help 和 Sound 两项，却使用接近全屏的大羊皮纸框，控件挤在上方的小区域，下面留出大块空白；木按钮文字也比原版菜单显得过小。
 - **根因与证据：**网页 `.campaign-options-card` 固定占父层70%高度，而 `renderOptionsPanelView()` 只放标题、Help 和 Sound。APK `dialog_options.xml` 将实际选项放入 AlertDialog 的竖向内容列，并未使用全屏固定高度的面板。另有 `.game-menu-panel button { font: inherit }`，其选择器优先级高于单独的 `.campaign-options-help/.campaign-options-sound`；只给后两者写 `font-size` 不会生效，旧测试只检查背景和控件可见，未检测实际字号、按钮间距或面板比例。
