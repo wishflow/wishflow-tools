@@ -1013,7 +1013,7 @@ body.gng-game-fullscreen .usagi-widget {
   align-items: center;
   justify-content: center;
   padding: 0 2.0833%;
-  font-size: clamp(8px, 2.4cqw, 17px);
+  font-size: clamp(8px, 2.9cqw, 20px);
   line-height: 1.2;
   text-align: center;
 }
@@ -1035,7 +1035,7 @@ body.gng-game-fullscreen .usagi-widget {
 
 .campaign-overview-free-play-note span {
   display: block;
-  font-size: clamp(8px, 2.1cqw, 15px);
+  font-size: clamp(8px, 2.9cqw, 20px);
   line-height: 1.2;
 }
 

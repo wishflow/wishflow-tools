@@ -28,6 +28,10 @@ async function expectCampaignOverviewAnchors(page: import('@playwright/test').Pa
       poster: card.querySelector('.campaign-overview-wanted') ? relative('.campaign-overview-wanted') : undefined,
       titleFont: getComputedStyle(card.querySelector('.campaign-overview-title')!).fontFamily,
       descriptionFont: getComputedStyle(card.querySelector('.campaign-level-description')!).fontFamily,
+      descriptionFontSize: Number.parseFloat(getComputedStyle(card.querySelector('.campaign-level-description')!).fontSize),
+      noScoreFontSize: card.querySelector<HTMLElement>('.campaign-overview-no-score')
+        ? Number.parseFloat(getComputedStyle(card.querySelector<HTMLElement>('.campaign-overview-no-score')!).fontSize)
+        : undefined,
       titleAlignment: getComputedStyle(card.querySelector('.campaign-overview-title')!).textAlign,
       descriptionScrollWidth: card.querySelector<HTMLElement>('.campaign-level-description')!.scrollWidth,
       descriptionClientWidth: card.querySelector<HTMLElement>('.campaign-level-description')!.clientWidth,
@@ -49,6 +53,9 @@ async function expectCampaignOverviewAnchors(page: import('@playwright/test').Pa
   expect(layout.back.top).toBeCloseTo(275 / 320, 2);
   expect(layout.titleFont).toContain('serif');
   expect(layout.descriptionFont).toContain('serif');
+  if (layout.noScoreFontSize !== undefined) {
+    expect(layout.noScoreFontSize).toBeCloseTo(layout.descriptionFontSize, 1);
+  }
   expect(layout.titleAlignment).toBe('center');
   expect(layout.descriptionScrollWidth).toBeLessThanOrEqual(layout.descriptionClientWidth + 1);
   expect(layout.playRight).toBeLessThanOrEqual(1.01);
@@ -342,6 +349,8 @@ test('Free Play overview note stays readable in English and Chinese across scree
         description: bounds(description), images: bounds(images),
         detailScrollHeight: detail.scrollHeight, detailClientHeight: detail.clientHeight,
         detailScrollWidth: detail.scrollWidth, detailClientWidth: detail.clientWidth,
+        detailFontSize: Number.parseFloat(getComputedStyle(detail).fontSize),
+        descriptionFontSize: Number.parseFloat(getComputedStyle(description).fontSize),
       };
     });
     const overlap = (a: typeof layout.note, b: typeof layout.note) => (
@@ -355,6 +364,7 @@ test('Free Play overview note stays readable in English and Chinese across scree
     expect(overlap(layout.note, layout.images)).toBe(false);
     expect(layout.detailScrollHeight).toBeLessThanOrEqual(layout.detailClientHeight + 1);
     expect(layout.detailScrollWidth).toBeLessThanOrEqual(layout.detailClientWidth + 1);
+    expect(layout.detailFontSize).toBeCloseTo(layout.descriptionFontSize, 1);
   };
 
   for (const viewport of [
