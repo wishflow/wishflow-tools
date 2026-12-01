@@ -12,13 +12,13 @@ Railroad Crossing 是原版战役全局第 45 关，使用 APK 资源号 48；`t
 
 | 内容 | 原版来源 | 网页入口或状态 |
 | --- | --- | --- |
-| 关卡身份 | `campaign-catalog.ts`；APK `res/raw/td_map_48.tdm`、`gng_levelmap_48.png`、`T_LEVEL_NAME_48` | [关卡目录](../src/content/campaign-catalog.ts)已有 Level 45；预览图[已在应用资源中](../public/assets/menu/gng_levelmap_48.png)，但可玩地图数据尚未接入 |
-| 地图网格与绘制 | `td_map_48.tdm` 770 字节；`BackgroundMap.createStreetLayerMap`；Nevada pack 的 `drawBackgroundLayer` 和 `loadIngameImagesPack` | Nevada 图层 renderer、素材已存在；需要将原始 TDM 派生为正式地图并测试所有背景与道路绘制命令 |
-| 敌方路线 | `EnemyDirector.createEnemyDirectorFieldsFromBasicMap`、`EnemyDirectorField`、`PriorityMap`；TDM marker 40–65 | 现有 Mississippi 路线生成器可复用；需为 map48 建立正式路由定义和独立期望表 |
-| 关卡对象 | `GameObjectManager.createGameObjectsFromBasicMap`、`GameObjectDecoration`、`GameObjectSpawnLocation`、`GameObjectUnit.isUnlocked` | 现有 Nevada 场景、单位构造、碰撞和交通 renderer 可复用；Level 45 的正式 builder 尚不存在 |
-| 波次和参数 | `GameDesignWaves.setWaves(i == 45)`；`GameDesignData.gameDesignData[44]`；`SpawnPoolManager.performActionsForWave` | 需要新建独立 rules、wave 与 player-pool 数据及测试 |
-| 文案和音画 | `T_LEVEL_NAME_48`、`T_LEVEL_INFO_48`、`T_CAMPAIGN_45_1..8`；Nevada pack 音乐选择；`InGameGeneralMessageDialog.setUpDialog` | Nevada 音乐与多数语音已存在；`sound_cattle_baron.ogg` 当前应用缺失，资源接线时需补齐 |
-| 解锁与结果 | `GameObjectUnit.isUnlocked`、campaign/level completion 与战役结算调用链 | 正式战役目录、自由模式、档案进度及 replay 需共用同一 Level 45 内容定义；阶段解锁语义需补齐，见下文 |
+| 关卡身份 | `campaign-catalog.ts`；APK `res/raw/td_map_48.tdm`、`gng_levelmap_48.png`、`T_LEVEL_NAME_48` | [关卡目录](../src/content/campaign-catalog.ts)已有 Level 45；[预览图](../public/assets/menu/gng_levelmap_48.png)和 TDM 派生数据均在应用中；菜单和正式阶段登记尚未接线 |
+| 地图网格与绘制 | `td_map_48.tdm` 770 字节；`BackgroundMap.createStreetLayerMap`；Nevada pack 的 `drawBackgroundLayer` 和 `loadIngameImagesPack` | [TDM 数据](../src/content/nevada-05.json)、Nevada 图层、道路与背景碰撞已进入静态场景 builder，并有独立地图/路线测试 |
+| 敌方路线 | `EnemyDirector.createEnemyDirectorFieldsFromBasicMap`、`EnemyDirectorField`、`PriorityMap`；TDM marker 40–65 | [Level 45 路线定义](../src/content/nevada-05-routes.ts)已接入场景和波次；独立期望及短会话路线测试通过 |
+| 关卡对象 | `GameObjectManager.createGameObjectsFromBasicMap`、`GameObjectDecoration`、`GameObjectSpawnLocation`、`GameObjectUnit.isUnlocked` | [Level 45 builder](../src/content/nevada-05-campaign.ts)已组装 TDM 单位、建筑、碰撞和两列火车；正式菜单入口尚未接线 |
+| 波次和参数 | `GameDesignWaves.setWaves(i == 45)`；`GameDesignData.gameDesignData[44]`；`SpawnPoolManager.performActionsForWave` | 独立 rules、8 波/24请求、玩家池与动作数据均已实现；实际 ScenarioContent/GameSession 通过短会话验证，未要求通关 |
+| 文案和音画 | `T_LEVEL_NAME_48`、`T_LEVEL_INFO_48`、`T_CAMPAIGN_45_1..8`；Nevada pack 音乐选择；`InGameGeneralMessageDialog.setUpDialog` | 双语说明、对白、头像和 voice 映射已实现；6个头像加入初始预载；`sound_cattle_baron.ogg` 已从 APK 原始条目复制并逐字节比对。未播放或试听音频 |
+| 解锁与结果 | `GameObjectUnit.isUnlocked`、campaign/level completion 与战役结算调用链 | [内容版本](../src/content/nevada-05-content-version.ts)记录里程碑和全局 Level 45；正式阶段表、Progress、Free Play 与 replay factory 尚未接线 |
 
 ## 地图、道路与路线
 
@@ -161,15 +161,13 @@ APK 关卡详情标题为 `Railroad Crossing`，说明为：`Settlers travelling
 
 APK strings 中第二、第四条包含字面引号或尾随空格；网页文案测试应校对可见内容，不把资源标记字符显示到 UI。APK 没有中文资源，中文为项目翻译。静态调用只证明音频资源被选择，不代表已经播放或试听；默认测试静音。
 
-Nevada pack 的环境循环为 `music_atmo_nevada`，战斗循环为 `[music_nevada, music_loop3, music_loop4]`，按 wave `% 3` 选择。资源存在性已核对，其中 `sound_cattle_baron.ogg` 尚未复制到应用资源目录；不通过 Android 重复启动来补静态文件。
+Nevada pack 的环境循环为 `music_atmo_nevada`，战斗循环为 `[music_nevada, music_loop3, music_loop4]`，按 wave `% 3` 选择。资源存在性已核对；缺失的 `sound_cattle_baron.ogg` 已从 APK 原始条目复制到应用资源目录并逐字节比对。只验证了音频选择与资源映射，未播放或试听音频；不通过 Android 重复启动来补静态文件。
 
-## 实施前仍需处理的差异
+## 仍需保留的边界与未知
 
 | 项目 | 现状 | 实施门槛 |
 | --- | --- | --- |
-| 当前关卡阈值解锁 | Level 45 的四个 Pyromaniac 在 APK 中已解锁；网页快照 helper 只看是否完成 Level 50 | 改为可表达所选全局关卡阈值的解锁契约；Level41–45 受影响范围一并核查，旧 replay 必须能重建原内容 |
-| Level 45 资源 | TDM 缺失；菜单缩略图、Nevada 地形与大部分单位素材已存在；cattle baron 语音缺失 | 从 APK 原始资源复制地图和缺失音频，校验 TDM 768 格与资源清单/路径；不把分析工具产物加入 runtime bundle |
 | 参数索引 5 | 值 30,000 已确认，未找到 DEX 消费者 | 内容保留原始值；不得将其扩展为 timer、对白延迟或命中效果 |
 | 视觉逐帧 | 当前证据未建立 APK 原版地图运行截图、固定 seed 或共同帧 | 可验证地图层和贴图位置映射；不得声称像素级逐帧一致 |
 
-除上述共享解锁差异和缺失资源外，本关的地图、路线、对象、波次、参数、对白和主要音画选择已有静态来源；无需完整通关或启动 Android 才能开始网页接入。
+地图、路线、对象、波次、参数、对白和主要音画选择均有静态来源，Level 45 的网页内容 builder 与资源也已建立。剩余工作是正式菜单/Free Play/Progress/replay 接线；无需完整通关或为已知静态行为重复启动 Android。索引5的语义和原版随机运行画面仍未知，按上表边界处理。

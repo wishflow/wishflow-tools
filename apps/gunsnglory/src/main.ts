@@ -243,6 +243,9 @@ import { nevada04CampaignCopy } from './content/nevada-04-campaign-copy';
 import { createNevada04CampaignContent } from './content/nevada-04-campaign';
 import { nevada04CampaignPortraitAssets, nevada04WaveIntros } from './content/nevada-04-wave-intros';
 import { nevada04AmbientMusic, nevada04BattleMusicForWave } from './content/nevada-04-music';
+import { nevada05CampaignId } from './content/nevada-05-identity';
+import { nevada05CampaignPortraitAssets, nevada05WaveIntros } from './content/nevada-05-wave-intros';
+import { nevada05AmbientMusic, nevada05BattleMusicForWave } from './content/nevada-05-music';
 import { collectScenarioImageAssetNames } from './content/scenario-image-assets';
 import { mississippiAmbientMusic, mississippiBattleMusicForWave, type MississippiMusicTrack } from './content/mississippi-music';
 import { mississippi11WaveIntros } from './content/mississippi-11-wave-intros';
@@ -4316,6 +4319,7 @@ const assetNames = new Set([
   ...bombingtonCampaignPortraitAssets,
   ...nevada03CampaignPortraitAssets,
   ...nevada04CampaignPortraitAssets,
+  ...nevada05CampaignPortraitAssets,
 ]);
 const images: Record<string, HTMLImageElement> = {};
 const audioElements = new Map<string, HTMLAudioElement[]>();
@@ -4522,7 +4526,8 @@ function isOfficialNevadaMusicSession(): boolean {
     && (session.startRecord.scenarioId === nevada01CampaignId
       || session.startRecord.scenarioId === nevada02CampaignId
       || session.startRecord.scenarioId === nevada03CampaignId
-      || session.startRecord.scenarioId === nevada04CampaignId);
+      || session.startRecord.scenarioId === nevada04CampaignId
+      || session.startRecord.scenarioId === nevada05CampaignId);
 }
 
 function nevadaAmbientMusicForCurrentSession(): Nevada01MusicTrack {
@@ -4530,7 +4535,9 @@ function nevadaAmbientMusicForCurrentSession(): Nevada01MusicTrack {
     ? bombingtonAmbientMusic
     : session.startRecord.scenarioId === nevada03CampaignId
       ? nevada03AmbientMusic
-      : session.startRecord.scenarioId === nevada04CampaignId ? nevada04AmbientMusic : nevada01AmbientMusic;
+      : session.startRecord.scenarioId === nevada04CampaignId
+        ? nevada04AmbientMusic
+        : session.startRecord.scenarioId === nevada05CampaignId ? nevada05AmbientMusic : nevada01AmbientMusic;
 }
 
 function nevadaBattleMusicForCurrentSession(waveIndex: number): Nevada01MusicTrack {
@@ -4540,7 +4547,9 @@ function nevadaBattleMusicForCurrentSession(waveIndex: number): Nevada01MusicTra
       ? nevada03BattleMusicForWave(waveIndex)
       : session.startRecord.scenarioId === nevada04CampaignId
         ? nevada04BattleMusicForWave(waveIndex)
-        : nevada01BattleMusicForWave(waveIndex);
+        : session.startRecord.scenarioId === nevada05CampaignId
+          ? nevada05BattleMusicForWave(waveIndex)
+          : nevada01BattleMusicForWave(waveIndex);
 }
 
 function isOfficialCampaignMusicSession(): boolean {
@@ -4553,6 +4562,7 @@ function waveIntrosForScenario(scenarioId: string): readonly CampaignWaveIntro[]
   if (scenarioId === nevada02CampaignId) return bombingtonWaveIntros;
   if (scenarioId === nevada03CampaignId) return nevada03WaveIntros;
   if (scenarioId === nevada04CampaignId) return nevada04WaveIntros;
+  if (scenarioId === nevada05CampaignId) return nevada05WaveIntros;
   if (scenarioId === cowGulchLevelOneContent.id) return cowGulchWaveIntros;
   if (scenarioId === apacheValleyLevelTwoContent.id) return apacheValleyWaveIntros;
   if (scenarioId === fortKaboomLevelThreeContent.id) return fortKaboomWaveIntros;

@@ -17,6 +17,7 @@ test('Railroad Crossing builder assembles the complete APK-derived Level 45 scen
 
   assert.equal(scenario.id, nevada05CampaignId);
   assert.equal(scenario.title.en, 'Railroad Crossing');
+  assert.equal(scenario.title.zh, '铁路道口');
   assert.equal(scenario.formalSettlementSupported, true);
   assert.equal(scenario.maxUpgrades, 3);
   assert.equal(scenario.previewWave?.initialCash, 350);
