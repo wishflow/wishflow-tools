@@ -30,7 +30,7 @@ test('Hoover Valley is formal Level 44 after Reno and enters the canonical campa
     globalLevel: 44,
     requiresCompletedScenarioIds: [nevada03CampaignId],
   });
-  assert.equal(officialCampaignStages.length, 44);
+  assert.equal(officialCampaignStages.length, 45);
   assert.deepEqual(campaignCatalog.find(({ level }) => level === 44), {
     level: 44, regionId: 'nevada', regionTitle: 'Nevada',
     title: nevada04CampaignCopy.title.en, mapFileNumber: 47, titleResourceNumber: 47,

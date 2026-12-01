@@ -124,3 +124,32 @@ test('official Hoover Valley steamer parts draw from the formal campaign session
     session.close();
   }
 });
+
+test('official Railroad Crossing trains draw both vertical groups from the formal campaign session', async () => {
+  const stage = officialCampaignStages.find(({ globalLevel }) => globalLevel === 45);
+  assert.ok(stage, 'Railroad Crossing is registered as formal Level 45');
+  const game = createBrowserGame(officialCampaignStages.map(({ scenarioId }) => scenarioId));
+  const session = await game.open({
+    scenarioId: stage.scenarioId,
+    mode: 'formal',
+    difficulty: 'easy',
+    randomSeed: 45,
+  });
+
+  try {
+    const view = session.observe();
+    const trainUnits = view.units.filter(({ type }) => type.startsWith('train-'));
+    const groups = [...new Set(trainUnits.map(({ movementGroupId }) => movementGroupId))].sort();
+    assert.deepEqual(groups, ['nevada-05-vertical-train-1', 'nevada-05-vertical-train-2']);
+    assert.deepEqual([...new Set(trainUnits.map(({ asset }) => asset))].sort(), [
+      'lok_verti_1of2', 'lok_verti_2of2', 'lok_wagon_verti',
+    ]);
+    for (const groupId of groups) {
+      const group = trainUnits.filter(({ movementGroupId }) => movementGroupId === groupId);
+      assert.equal(group.length, 5, `${groupId} has the APK-derived five parts`);
+      assertStaticUnitsDrawn(view, group, groupId);
+    }
+  } finally {
+    session.close();
+  }
+});

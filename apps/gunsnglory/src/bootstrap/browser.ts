@@ -249,6 +249,13 @@ import {
   nevada04ContentSnapshotFromCampaignContentVersion,
 } from '../content/nevada-04-content-version';
 import { nevada04CampaignId } from '../content/nevada-04-identity';
+import { createNevada05CampaignContent, createNevada05CampaignContentFromSnapshot } from '../content/nevada-05-campaign';
+import {
+  nevada05CampaignContentVersionFromSnapshot,
+  nevada05ContentSnapshotFor,
+  nevada05ContentSnapshotFromCampaignContentVersion,
+} from '../content/nevada-05-content-version';
+import { nevada05CampaignId } from '../content/nevada-05-identity';
 import { nevada01CampaignContentVersion, nevada01CampaignId } from '../content/nevada-01-identity';
 import {
   newMexicoCampaignContentVersionFor,
@@ -309,6 +316,7 @@ const browserScenarios: Readonly<Record<string, ScenarioContent>> = {
   [nevada02CampaignId]: createBombingtonCampaignContent(),
   [nevada03CampaignId]: createNevada03CampaignContent(),
   [nevada04CampaignId]: createNevada04CampaignContent(),
+  [nevada05CampaignId]: createNevada05CampaignContent(),
   [cowGulchDefeatContent.id]: cowGulchDefeatContent,
   [cowGulchUpgradeSampleContent.id]: cowGulchUpgradeSampleContent,
   [gamblerUiSampleContent.id]: gamblerUiSampleContent,
@@ -449,6 +457,9 @@ export function getBrowserScenarioContentVersion(
   if (scenarioId === nevada04CampaignId) {
     return nevada04CampaignContentVersionForCompletedScenarioIds(completedScenarioIds);
   }
+  if (scenarioId === nevada05CampaignId) {
+    return nevada05CampaignContentVersionFromSnapshot(nevada05ContentSnapshotFor(completedScenarioIds));
+  }
   const scenario = browserScenarios[scenarioId];
   return scenario ? scenario.contentVersion ?? 'unversioned' : undefined;
 }
@@ -501,6 +512,7 @@ export function createBrowserGame(
     [nevada02CampaignId]: createBombingtonCampaignContent(completedScenarioIds),
     [nevada03CampaignId]: createNevada03CampaignContent(completedScenarioIds),
     [nevada04CampaignId]: createNevada04CampaignContent(completedScenarioIds),
+    [nevada05CampaignId]: createNevada05CampaignContent(completedScenarioIds),
     ...scenarioContentOverrides,
   };
   if (legacyReplayContentOverride) {
@@ -918,6 +930,15 @@ export function createBrowserGameForNevada04Replay(contentVersion: string | unde
   if (!snapshot) return createBrowserGame([], undefined, nevada04CampaignId);
   return createBrowserGame([], undefined, undefined, {
     [nevada04CampaignId]: createNevada04CampaignContentFromSnapshot(snapshot),
+  });
+}
+
+/** Replay import rebuilds Railroad Crossing from its recorded Level 45 unlock snapshot. */
+export function createBrowserGameForNevada05Replay(contentVersion: string | undefined) {
+  const snapshot = nevada05ContentSnapshotFromCampaignContentVersion(contentVersion);
+  if (!snapshot) return createBrowserGame([], undefined, nevada05CampaignId);
+  return createBrowserGame([], undefined, undefined, {
+    [nevada05CampaignId]: createNevada05CampaignContentFromSnapshot(snapshot),
   });
 }
 
