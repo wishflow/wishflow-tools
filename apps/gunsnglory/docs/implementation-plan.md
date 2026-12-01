@@ -15,7 +15,7 @@
 
 ## 菜单页面视觉适配：已发布，内置浏览器验收待完成
 
-雇佣、Play 关卡说明和 Options 已按 APK 布局/样式证据逐页复核并修正；定向 E2E、桌面/窄屏中英文截图、本地完整检查及 GitHub Actions 均通过。发布提交 `1685b94df00081efa2829669ef277212339ca349` 已部署到 GitHub Pages 与 Cloudflare Pages，两处 `build-info.json` 的 `sourceSha` 均匹配。Codex 内置浏览器打开版本化页面的请求返回 `queued`，本轮未能进行页面交互验收；因此发布和 SHA 核验已完成，但公开视觉交互门槛仍未关闭。后续若用户复核仍发现具体差异，按可复现页面和版本新增差异项，不重复执行已通过的本地截图检查。
+雇佣、Play 关卡说明和 Options 已按 APK 布局/样式证据逐页复核并修正；定向 E2E、桌面/窄屏中英文截图、本地完整检查及 GitHub Actions 均通过。发布提交 `1685b94df00081efa2829669ef277212339ca349` 已部署到 GitHub Pages 与 Cloudflare Pages，两处 `build-info.json` 的 `sourceSha` 均匹配。Codex 的 `open_in_codex` 仅返回 `queued`，表示打开请求仍在排队，不能据此判断浏览器本身无法交互。当前会话没有内置浏览器点击/截图接口；现有 Chrome DevTools 工具尝试连接系统 Google Chrome，并因缺少 `DevToolsActivePort` 失败，不是内置浏览器的交互通道。因此本轮未能完成页面交互验收；发布和 SHA 核验已完成，但公开视觉交互门槛仍未关闭。后续若用户复核仍发现具体差异，按可复现页面和版本新增差异项，不重复执行已通过的本地截图检查。
 
 ### 菜单视觉整改步骤
 
@@ -25,7 +25,7 @@
 | 2. 修正雇佣页 | APK `dialog_hire.xml` 使用 serif 对话框主题、头像、标题/对白/价格，以及 `but_yes_xml`/`but_no_xml` 图标按钮。网页保留信息和无障碍名称，移除图标下可见操作文案，恢复 serif 字体。 | 桌面、手机和双语截图中字体及图标按钮符合 APK；余额不足时只显示原版关闭图标；可雇佣时两个图标都可用；正文、价格与头像不重叠或裁切。 | 已完成：`t07` 2项、`t37` 1项通过；类型检查通过；修复后桌面/手机截图符合锚点 |
 | 3. 修正 Play 关卡详情文字比例 | 保留已经核对通过的 480×320 锚点和原版左说明、右成绩分栏。APK `dialog_level_overview.xml` 中 level description 与 no-highscore TextView 使用同一 `TextAppearance.WidgetGunsAndGloryDialogTextView`；网页右栏“无历史高分”原先使用 2.4cqw，左侧说明使用 2.9cqw；Free Play 附加提示正文原先使用 2.1cqw。现均按正文 2.9cqw 响应式比例显示，标题仍保持轻量标签层级。 | 桌面与 390×844 窄屏、英中语言下，定向 E2E 检查无高分正文和关卡说明、Free Play 正文和关卡说明的 computed font-size 相同；卡片尺寸和 APK 锚点不变，无文字溢出或遮挡。 | 已完成：`t29` 关卡详情和 Free Play 文字比例 2 项通过；桌面/手机中英文截图目视通过 |
 | 4. 修正 Options | 不改 Options 的两个既定入口和导航关系。修复通用 `.game-menu-panel button` 覆盖按钮自身颜色造成的黑字；按钮文字使用原版浅色 serif 和深色阴影。将 Help/Sound 控件扩大到与羊皮纸面板协调的高度，统一槽位宽度和纵向间距；桌面与窄屏分别适配 16:9 舞台可用高度。 | E2E 检查 Help/Sound computed color 均为 `rgb(255, 248, 230)`、字体含 serif、文字阴影非 none、两个按钮等宽；桌面标题至最后一项的组高占面板 55%–75%，组中心与面板中心偏差不超过面板高 8%；窄屏受 16:9 舞台高度限制，内容组占面板 65%–90%，面板不高于舞台且无裁切/内部滚动。中英文在桌面、390×844 与 320×844 下没有页面溢出；主菜单和暂停板内的 Options/Help 返回流程、Sound 同步仍通过。生成静音窗口截图核对实际视觉，不把 computed style 断言当作唯一验收。 | 已完成：4 项 Options 定向 E2E 通过；桌面、390px、320px 中英文截图目视通过；暂存截图在 `/private/tmp/gng-ui-baseline/options-*-after.png` |
-| 5. 整批验收 | 三页修复切片均已本地提交；完整应用检查、目录校验和站点构建已完成。按应用规则将批次 squash 到 `master` 并发布；检查 Actions 与部署来源 SHA，再用 Codex 内置浏览器操作代表性页面。 | 应用 typecheck、1607 项单测、生产构建、229 项 E2E、根 `test:catalog` 20 项和 `build:site` 均通过。`test:ci` 的 E2E 子进程首次因 sandbox 禁止绑定 `127.0.0.1:4173` 退出；随后在审批提权环境单独运行 `pnpm run test:e2e`，229/229 通过，其余 `test:ci` 组件已通过。发布后 Actions 成功且公开来源 SHA 等于发布提交；内置浏览器检查雇佣、Play 和 Options 的代表性状态。若内置浏览器不可用，明确保留该门槛未完成，不以无头截图代替。 | 已发布：3 个菜单修复切片合并为 1 次修复批次发布（实际 `1/3`）；Actions `46582975829` 成功；GitHub Pages 与 Cloudflare Pages 的 `sourceSha` 均为 `1685b94df00081efa2829669ef277212339ca349`。Codex 内置浏览器打开请求返回 `queued`，未完成页面交互验收；本批仍有此门槛未关闭。 |
+| 5. 整批验收 | 三页修复切片均已本地提交；完整应用检查、目录校验和站点构建已完成。按应用规则将批次 squash 到 `master` 并发布；检查 Actions 与部署来源 SHA，再用 Codex 内置浏览器操作代表性页面。 | 应用 typecheck、1607 项单测、生产构建、229 项 E2E、根 `test:catalog` 20 项和 `build:site` 均通过。`test:ci` 的 E2E 子进程首次因 sandbox 禁止绑定 `127.0.0.1:4173` 退出；随后在审批提权环境单独运行 `pnpm run test:e2e`，229/229 通过，其余 `test:ci` 组件已通过。发布后 Actions 成功且公开来源 SHA 等于发布提交；内置浏览器检查雇佣、Play 和 Options 的代表性状态。若内置浏览器不可用，明确保留该门槛未完成，不以无头截图代替。 | 已发布：3 个菜单修复切片合并为 1 次修复批次发布（实际 `1/3`）；Actions `46582975829` 成功；GitHub Pages 与 Cloudflare Pages 的 `sourceSha` 均为 `1685b94df00081efa2829669ef277212339ca349`。`open_in_codex` 返回 `queued` 只表示页面打开请求排队；本会话没有内置浏览器点击/截图接口，外部 Chrome DevTools 也无法连接且不能替代。页面交互验收未完成，本批仍有此门槛未关闭。 |
 
 ## 当前代码状态
 
