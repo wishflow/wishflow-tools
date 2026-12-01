@@ -470,13 +470,21 @@ M39 又重现了同一测试基线遗漏：Level 38 接入目录后，首轮完�
 
 ## Options 应随内容大小布局，按钮字号不能被菜单默认值覆盖
 
-**状态：已改为紧凑居中面板；桌面、手机竖屏/横屏和中英文定向检查通过。**
+**状态：先前的紧凑布局调整已完成；近期截图复核发现文字颜色错误，重新打开。**
 
 - **表现与复现：**Options 页面只有 Help 和 Sound 两项，却使用接近全屏的大羊皮纸框，控件挤在上方的小区域，下面留出大块空白；木按钮文字也比原版菜单显得过小。
 - **根因与证据：**网页 `.campaign-options-card` 固定占父层70%高度，而 `renderOptionsPanelView()` 只放标题、Help 和 Sound。APK `dialog_options.xml` 将实际选项放入 AlertDialog 的竖向内容列，并未使用全屏固定高度的面板。另有 `.game-menu-panel button { font: inherit }`，其选择器优先级高于单独的 `.campaign-options-help/.campaign-options-sound`；只给后两者写 `font-size` 不会生效，旧测试只检查背景和控件可见，未检测实际字号、按钮间距或面板比例。
 - **漏测点：**背景图正确、按钮存在不代表控件布局合适；测试没有验证面板相对游戏框的尺寸，也没测标题、按钮的垂直顺序和控件宽度。
 - **修复与防回归：**面板改为内容驱动、居中显示的羊皮纸卡片，设置合理最大宽度与最小高度；两项木按钮统一宽度并分开排列。通过更高优先级的菜单选择器设定按钮 serif 字体、字号和粗体，避免被 `font: inherit` 复位。`t29-campaign-menu.spec.ts` 检查桌面几何、字形和层级；`t40-frame-controls.spec.ts` 检查桌面及手机竖屏/横屏下边界、溢出和中英文排列。
 - **避免重复：**菜单面板新增控件时先按实际内容量决定卡片宽高；定向测试要检查 computed font、边界和纵向间距。遇到样式规则“不生效”，检查 `font` 等 shorthand 和选择器优先级，不要继续叠加相同或更低优先级的声明。
+
+### 菜单视觉检查必须对照 APK 属性，不只对照几何
+
+- **复核基线：**当前 `gunsnglory` 集成源码在本地静音窗口模式下截取了桌面 1280×720、手机 390×844 的英文和中文菜单画面，文件位于 `/private/tmp/gng-ui-baseline/`。原版布局从用户 APK 的 `res/layout/dialog_hire.xml`、`dialog_level_overview.xml`、`dialog_options.xml` 及 `res/values/dimens.xml`、`styles.xml`、`colors.xml` 核对。本次只复核静态布局与本地页面，没有启动 Android。
+- **已证实：**雇佣页显示角色图、名称、对白和价格，但 `.map-hire-confirmation` 把 APK `Theme.GunsAndGloryDialog` 的 serif 字体覆盖成 Arial；网页按钮还把 Hire/Cancel/OK 文案显示在 yes/no 图标下。APK `dialog_hire.xml` 使用 `PsxImageButton`、`but_yes_xml`/`but_no_xml` 及手柄图标，没有网页这些文字。当前低余额截图可见 no 图标下的 OK 标签。
+- **已证实：**Options 木按钮文字 computed color 为 `rgb(0, 0, 0)`，因 `.game-menu-panel button { color: inherit }` 继承羊皮纸卡片黑色；APK `dialog_options.xml` 的选项文字指定白色，木按钮主题也用白字和阴影。旧测试检查面板几何、字体族和控件可见性，没有检查按钮文字的计算颜色，因此不足以证明视觉一致。
+- **Play 页面结论：**当前关卡详情卡为 3:2，归一化锚点与 APK `dialog_level_overview.xml` 的 480×320 设计一致：标题/图像/说明在左列，成绩与 Play 在右列，返回图标在左下。当前源码暂未复现为坐标错误；不能只因左右布局不对称就移动组件。字形和用户所见异常页面仍待步骤 3 核实。
+- **漏测与防回归：**E2E 的坐标断言能证明盒子位置，不能证明字体、颜色、图标是否被额外标签破坏或整页视觉重心。每页都要保存截图并核对 APK 对应 XML、style/color 与当前 computed style；若 CSS 继承影响外观，断言子控件自身的 computed style。
 
 ## UI 图层与全屏弹窗
 
