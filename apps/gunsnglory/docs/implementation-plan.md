@@ -27,13 +27,13 @@
 
 ## 当前代码状态
 
-公开版包含到 Level 44 Hoover Valley。当前 `gunsnglory` 工作树已将 Level 45 Railroad Crossing 注册进正式战役、Free Play、Progress 结算和 replay；同时保留此前完成的 TDM 场景、路线/碰撞、两列火车、八波、招募池、解锁快照、双语说明/对白及音画资源。Level 45 接入切片尚未提交或发布。
+公开版包含到 Level 44 Hoover Valley。本地 `gunsnglory` 已提交 Level 45 Railroad Crossing 正式接入，包含正式战役、Free Play、Progress 结算和 replay；同时包含 TDM 场景、路线/碰撞、两列火车、八波、招募池、解锁快照、双语说明/对白及音画资源。新关仍未发布。
 
 Level 45 接入后的定向 Node 检查共 276/276 通过，菜单 E2E 为 2/2，TypeScript 检查通过；`test:ci`、根 `test:catalog` 和 `build:site` 尚待本批收尾。网页验收保持窗口模式和静音；正式发布前按项目规则核对构建 SHA，并使用内置浏览器验收。
 
 Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上下文开放 Grandpa、Sniper 和 Pyromaniac，但不得提前开放 Level 51 的 Salesman。历史 Level 41–44 replay 仍按原内容版本重建；Level 45 首个正式版本需记录完整解锁快照。
 
-## 当前批次：Level 45 Railroad Crossing 正式接入
+## 当前批次收尾：Level 45 Railroad Crossing
 
 ### 已确认边界
 
@@ -46,9 +46,7 @@ Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上
 
 | 步骤 | 范围与依赖 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
-| 1. 登记正式关卡、Free Play 与 replay | 依赖现有 `nevada05CampaignContent`、内容版本解析器、双语菜单文案和 Level 45 资源。已修改 `official-campaign.ts`、`bootstrap/browser.ts` 与 `main.ts`：加入 Level 45 正式阶段（前置为 Level 44）、新局动态场景、Free Play、关卡详情/标题/地图预览/开场对白、正式开局和基于记录快照的 replay builder。复用 `campaignCatalog` 已有条目，不重复登记。已同步扫描正式关卡固定数量、摘要、地图矩阵、桥面/碰撞自动覆盖、静态交通与马车分叉覆盖、地图预载及 E2E 断言。 | Free Play 在无进度档案下可选 Level 45 的简单/普通/困难并开始第 1/8 波，不改正式进度、高分或难度；正式战役中 Level 45 在 Level 44 未完成时锁定，完成后开放，正式结算只写入 Level 45。详情、中英文标题/说明、map48 预览、场景身份和八段对白一致。当前版本 replay 重建同一开局解锁单位集合，未知或损坏版本拒绝；历史 Level 41–44 replay 不变。更新 44→45 的固定目录/汇总断言；地图和交通统计从实际内容与覆盖 helper 重算。定向 Node 276/276、E2E 2/2、TypeScript 检查通过；完整批次检查留步骤2。 | 已完成；待本地提交 |
-| 2. 批次收尾与发布判断 | 步骤 1 定向验证通过后，先提交切片，再运行应用完整检查与适用共享检查；修复失败项后重跑失败项和最终全套。全部通过后按应用分支与发布规则集成。 | `pnpm run test:ci`、根 `pnpm run test:catalog`、`pnpm run build:site` 通过；浏览器检查窗口模式/静音下的 Nevada 菜单、Level 45 选关与开场对白、代表性地图及 Level 44 前置锁定。发布只在整批通过后进行；部署来源 SHA 与预期一致后再作线上验收。未通过不得报告发布完成。 | 待步骤1提交 |
-
+| 1. 批次收尾与发布判断 | Level 45 正式接入已本地提交；定向 Node 276/276、E2E 2/2 和 TypeScript 检查通过。运行应用完整检查及适用共享检查；若失败，先修当前批次问题并重跑失败项和最终全套。检查通过后再核对集成与发布路径。 | `pnpm run test:ci`、根 `pnpm run test:catalog`、`pnpm run build:site` 通过；窗口模式、静音下检查 Nevada 菜单、Level 45 选关与开场对白、代表性地图及 Level 44 前置锁定。发布只在整批通过后进行；部署来源 SHA 与预期一致后再作线上验收。未通过不得报告发布完成。 | 待开始 |
 ### 关卡实现门槛
 
 - 若后续实现发现地图图层、路线、单位生成、波次或数值的核心来源缺失，先补研究并更新问题记录；不根据菜单缩略图、邻关数值或效果猜测原版规则。
