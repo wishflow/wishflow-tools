@@ -15,7 +15,7 @@
 
 ## 菜单页面视觉适配：已发布，内置浏览器验收待完成
 
-雇佣、Play 关卡说明和 Options 已按 APK 布局/样式证据逐页复核并修正；定向 E2E、桌面/窄屏中英文截图、本地完整检查及 GitHub Actions 均通过。发布提交 `1685b94df00081efa2829669ef277212339ca349` 已部署到 GitHub Pages 与 Cloudflare Pages，两处 `build-info.json` 的 `sourceSha` 均匹配。Codex 的 `open_in_codex` 仅返回 `queued`，表示打开请求仍在排队，不能据此判断浏览器本身无法交互。当前会话没有内置浏览器点击/截图接口；现有 Chrome DevTools 工具尝试连接系统 Google Chrome，并因缺少 `DevToolsActivePort` 失败，不是内置浏览器的交互通道。因此本轮未能完成页面交互验收；发布和 SHA 核验已完成，但公开视觉交互门槛仍未关闭。后续若用户复核仍发现具体差异，按可复现页面和版本新增差异项，不重复执行已通过的本地截图检查。
+雇佣、Play 关卡说明和 Options 已按 APK 布局/样式证据逐页复核并修正；定向 E2E、桌面/窄屏中英文截图、本地完整检查及 GitHub Actions 均通过。发布提交 `1685b94df00081efa2829669ef277212339ca349` 已部署到 GitHub Pages 与 Cloudflare Pages，两处 `build-info.json` 的 `sourceSha` 均匹配。本线程在 `list_threads` 中为 `active`，`navigate_to_codex_page` 返回 `navigated: true`；但 `open_in_codex` 对发布网页和本地 Markdown 文件都返回 `queued`。这说明排队发生在 Codex 面板打开/交接环节，不能归因于浏览器权限或页面地址；当前工具也没有队列状态或内置标签列表可供核实。发布和 SHA 核验已完成，但公开页面交互验收仍未关闭。后续若用户复核仍发现具体差异，按可复现页面和版本新增差异项，不重复执行已通过的本地截图检查。
 
 ### 菜单视觉整改步骤
 
@@ -25,13 +25,13 @@
 | 2. 修正雇佣页 | APK `dialog_hire.xml` 使用 serif 对话框主题、头像、标题/对白/价格，以及 `but_yes_xml`/`but_no_xml` 图标按钮。网页保留信息和无障碍名称，移除图标下可见操作文案，恢复 serif 字体。 | 桌面、手机和双语截图中字体及图标按钮符合 APK；余额不足时只显示原版关闭图标；可雇佣时两个图标都可用；正文、价格与头像不重叠或裁切。 | 已完成：`t07` 2项、`t37` 1项通过；类型检查通过；修复后桌面/手机截图符合锚点 |
 | 3. 修正 Play 关卡详情文字比例 | 保留已经核对通过的 480×320 锚点和原版左说明、右成绩分栏。APK `dialog_level_overview.xml` 中 level description 与 no-highscore TextView 使用同一 `TextAppearance.WidgetGunsAndGloryDialogTextView`；网页右栏“无历史高分”原先使用 2.4cqw，左侧说明使用 2.9cqw；Free Play 附加提示正文原先使用 2.1cqw。现均按正文 2.9cqw 响应式比例显示，标题仍保持轻量标签层级。 | 桌面与 390×844 窄屏、英中语言下，定向 E2E 检查无高分正文和关卡说明、Free Play 正文和关卡说明的 computed font-size 相同；卡片尺寸和 APK 锚点不变，无文字溢出或遮挡。 | 已完成：`t29` 关卡详情和 Free Play 文字比例 2 项通过；桌面/手机中英文截图目视通过 |
 | 4. 修正 Options | 不改 Options 的两个既定入口和导航关系。修复通用 `.game-menu-panel button` 覆盖按钮自身颜色造成的黑字；按钮文字使用原版浅色 serif 和深色阴影。将 Help/Sound 控件扩大到与羊皮纸面板协调的高度，统一槽位宽度和纵向间距；桌面与窄屏分别适配 16:9 舞台可用高度。 | E2E 检查 Help/Sound computed color 均为 `rgb(255, 248, 230)`、字体含 serif、文字阴影非 none、两个按钮等宽；桌面标题至最后一项的组高占面板 55%–75%，组中心与面板中心偏差不超过面板高 8%；窄屏受 16:9 舞台高度限制，内容组占面板 65%–90%，面板不高于舞台且无裁切/内部滚动。中英文在桌面、390×844 与 320×844 下没有页面溢出；主菜单和暂停板内的 Options/Help 返回流程、Sound 同步仍通过。生成静音窗口截图核对实际视觉，不把 computed style 断言当作唯一验收。 | 已完成：4 项 Options 定向 E2E 通过；桌面、390px、320px 中英文截图目视通过；暂存截图在 `/private/tmp/gng-ui-baseline/options-*-after.png` |
-| 5. 整批验收 | 三页修复切片均已本地提交；完整应用检查、目录校验和站点构建已完成。按应用规则将批次 squash 到 `master` 并发布；检查 Actions 与部署来源 SHA，再用 Codex 内置浏览器操作代表性页面。 | 应用 typecheck、1607 项单测、生产构建、229 项 E2E、根 `test:catalog` 20 项和 `build:site` 均通过。`test:ci` 的 E2E 子进程首次因 sandbox 禁止绑定 `127.0.0.1:4173` 退出；随后在审批提权环境单独运行 `pnpm run test:e2e`，229/229 通过，其余 `test:ci` 组件已通过。发布后 Actions 成功且公开来源 SHA 等于发布提交；内置浏览器检查雇佣、Play 和 Options 的代表性状态。若内置浏览器不可用，明确保留该门槛未完成，不以无头截图代替。 | 已发布：3 个菜单修复切片合并为 1 次修复批次发布（实际 `1/3`）；Actions `46582975829` 成功；GitHub Pages 与 Cloudflare Pages 的 `sourceSha` 均为 `1685b94df00081efa2829669ef277212339ca349`。`open_in_codex` 返回 `queued` 只表示页面打开请求排队；本会话没有内置浏览器点击/截图接口，外部 Chrome DevTools 也无法连接且不能替代。页面交互验收未完成，本批仍有此门槛未关闭。 |
+| 5. 整批验收 | 三页修复切片均已本地提交；完整应用检查、目录校验和站点构建已完成。按应用规则将批次 squash 到 `master` 并发布；检查 Actions 与部署来源 SHA，再用 Codex 内置浏览器操作代表性页面。 | 应用 typecheck、1607 项单测、生产构建、229 项 E2E、根 `test:catalog` 20 项和 `build:site` 均通过。`test:ci` 的 E2E 子进程首次因 sandbox 禁止绑定 `127.0.0.1:4173` 退出；随后在审批提权环境单独运行 `pnpm run test:e2e`，229/229 通过，其余 `test:ci` 组件已通过。发布后 Actions 成功且公开来源 SHA 等于发布提交；内置浏览器检查雇佣、Play 和 Options 的代表性状态。若内置浏览器不可用，明确保留该门槛未完成，不以无头截图代替。 | 已发布：3 个菜单修复切片合并为 1 次修复批次发布（实际 `1/3`）；Actions `46582975829` 成功；GitHub Pages 与 Cloudflare Pages 的 `sourceSha` 均为 `1685b94df00081efa2829669ef277212339ca349`。`open_in_codex` 对网页和本地 Markdown 文件均返回 `queued`；本线程已显示为 `active` 且导航返回成功，仍未拿到面板打开确认。该接口没有队列查询或内置标签枚举能力；Chrome DevTools MCP 指向系统 Chrome，不能作为替代。页面交互验收未完成，本批仍有此门槛未关闭。 |
 
 ## 当前代码状态
 
 公开版现已包含 Level 45 Railroad Crossing。关卡接入正式战役、Free Play、Progress 结算和 replay；同时包含 TDM 场景、路线/碰撞、两列火车、八波、招募池、解锁快照、双语说明/对白及音画资源。
 
-Level 45 接入后的定向 Node 检查共 276/276 通过，菜单 E2E 为 2/2，TypeScript 检查通过。批次完整本地检查现已通过：应用 `test:ci` 的 1607 项单测和 229 项 E2E 全通过，应用构建通过；根 `test:catalog` 为 20/20，`build:site` 通过。GitHub Actions `46570036416` 成功，GitHub Pages 与 Cloudflare Pages 的 `build-info.json` 均返回来源 SHA `8e90dcd`。但 Codex 内置浏览器交互验收尚未完成：打开版本化页面的请求返回 queued，当前会话没有可用的内置浏览器点击或截图工具。因此代码已部署，批次验收仍保持未关闭；不得以 CI 和 SHA 检查替代浏览器交互验收。
+Level 45 接入后的定向 Node 检查共 276/276 通过，菜单 E2E 为 2/2，TypeScript 检查通过。批次完整本地检查现已通过：应用 `test:ci` 的 1607 项单测和 229 项 E2E 全通过，应用构建通过；根 `test:catalog` 为 20/20，`build:site` 通过。GitHub Actions `46570036416` 成功，GitHub Pages 与 Cloudflare Pages 的 `build-info.json` 均返回来源 SHA `8e90dcd`。但 Codex 内置浏览器交互验收尚未完成：本线程显示 active、导航工具返回成功，`open_in_codex` 对网页和本地 Markdown 文件仍返回 queued，当前没有队列状态或内置标签列表可检查。因此代码已部署，批次验收仍保持未关闭；不得把排队误说成浏览器权限不足，也不得以 CI 和 SHA 检查替代浏览器交互验收。
 
 Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上下文开放 Grandpa、Sniper 和 Pyromaniac，但不得提前开放 Level 51 的 Salesman。历史 Level 41–44 replay 仍按原内容版本重建；Level 45 首个正式版本已记录完整解锁快照。
 
@@ -49,7 +49,7 @@ Level 41–45 的阶段解锁证据已经核对：Level 45 可在自身新局上
 | 步骤 | 范围与依赖 | 验收条件 | 状态 |
 | --- | --- | --- | --- |
 | 1. 批次集成与部署 | Level 45 正式接入及测试基线修正已提交；已 squash 集成到 `master` 并发布。 | 应用 `test:ci`：1607/1607 单测、构建通过、229/229 E2E；根 `test:catalog`：20/20；根 `build:site` 通过；Actions `46570036416` 成功；两处公开 `build-info.json` 来源 SHA 均为 `8e90dcd`。 | 已通过 |
-| 2. 内置浏览器交互验收 | 部署成功后，打开带来源 SHA 的公开游戏页，在窗口模式、静音下检查 Level 45 可选、关卡说明/开局对白、地图和 HUD；只做代表性开局，不通关。 | 必须在 Codex 内置浏览器实际看到页面并完成至少一次代表性交互；记录结果。若工具未连接，保留为阻塞，不用外部 Chrome DevTools 或自动化截图冒充内置浏览器验收。 | 未完成：页面打开请求 queued，当前会话无可用交互工具 |
+| 2. 内置浏览器交互验收 | 部署成功后，打开带来源 SHA 的公开游戏页，在窗口模式、静音下检查 Level 45 可选、关卡说明/开局对白、地图和 HUD；只做代表性开局，不通关。 | 必须在 Codex 内置浏览器实际看到页面并完成至少一次代表性交互；记录结果。若工具未连接，保留为阻塞，不用外部 Chrome DevTools 或自动化截图冒充内置浏览器验收。 | 未完成：网页与本地文件打开均 queued；当前接口没有队列/标签状态查询 |
 ### 关卡实现门槛
 
 - 若后续实现发现地图图层、路线、单位生成、波次或数值的核心来源缺失，先补研究并更新问题记录；不根据菜单缩略图、邻关数值或效果猜测原版规则。
