@@ -17,13 +17,14 @@ import { dakota07CampaignSpawnRequestCount, dakota07CampaignWaves } from '../src
 import { completedScenarioIdsForMississippiUnitUnlockSnapshot } from '../src/content/mississippi-unit-unlocks';
 import { createGame } from '../src/game';
 
-function snapshotForMask(mask: number): Dakota07CampaignUnlockSnapshot {
+function snapshotForMask(mask: number, globalLevel?: number): Dakota07CampaignUnlockSnapshot {
   return {
     unitUnlocks: {
       grandpa: Boolean(mask & 1),
       sniper: Boolean(mask & 2),
       pyromaniac: Boolean(mask & 4),
       salesman: Boolean(mask & 8),
+      ...(globalLevel !== undefined ? { globalLevel } : {}),
     },
   };
 }
@@ -79,7 +80,7 @@ test('Frost Station profile snapshot derives the same content as the explicit sn
     pyromaniac: true,
     salesman: true,
   });
-  const snapshot = snapshotForMask(15);
+  const snapshot = snapshotForMask(15, 37);
 
   assert.deepEqual(dakota07CampaignUnlockSnapshotFor(completed), snapshot);
   assert.deepEqual(createDakota07CampaignContent(completed), createDakota07CampaignContentFromSnapshot(snapshot));

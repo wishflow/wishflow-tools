@@ -14,13 +14,14 @@ import { dakota06CampaignId } from '../src/content/dakota-06-identity';
 import { dakota06CampaignSpawnRequestCount, dakota06CampaignWaves } from '../src/content/dakota-06-campaign-waves';
 import { createGame } from '../src/game';
 
-function snapshotForMask(mask: number): Dakota06CampaignUnlockSnapshot {
+function snapshotForMask(mask: number, globalLevel?: number): Dakota06CampaignUnlockSnapshot {
   return {
     unitUnlocks: {
       grandpa: Boolean(mask & 1),
       sniper: Boolean(mask & 2),
       pyromaniac: Boolean(mask & 4),
       salesman: Boolean(mask & 8),
+      ...(globalLevel !== undefined ? { globalLevel } : {}),
     },
     dynamiteUnlocked: Boolean(mask & 16),
   };
@@ -83,7 +84,7 @@ test('Ice Rocks profile builder derives the same version and initial objects as 
     'campaign-nevada-10',
     'campaign-alaska-10',
   ];
-  const snapshot = snapshotForMask(31);
+  const snapshot = snapshotForMask(31, 36);
 
   assert.deepEqual(createDakota06CampaignContent(completed), createDakota06CampaignContentFromSnapshot(snapshot));
 });

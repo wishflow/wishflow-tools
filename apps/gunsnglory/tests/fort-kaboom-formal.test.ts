@@ -146,5 +146,6 @@ test('Fort Kaboom is New Mexico stage three and stays locked until Apache Valley
     { scenarioId: 'campaign-nevada-02', globalLevel: 42, requiresCompletedScenarioIds: ['campaign-nevada-01'] },
     { scenarioId: 'campaign-nevada-03', globalLevel: 43, requiresCompletedScenarioIds: ['campaign-nevada-02'] },
     { scenarioId: 'campaign-nevada-04', globalLevel: 44, requiresCompletedScenarioIds: ['campaign-nevada-03'] },
+    { scenarioId: 'campaign-nevada-05', globalLevel: 45, requiresCompletedScenarioIds: ['campaign-nevada-04'] },
   ]);
 });

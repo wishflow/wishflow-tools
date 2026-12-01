@@ -269,7 +269,7 @@ test('binds the full Cow Gulch battle to a distinct official level-one identity'
     requiresCompletedScenarioIds: ['campaign-mississippi-19'],
   }, {
     scenarioId: 'campaign-oregon-01',
-    contentVersion: 'gng-free-1.8.6-oregon-01-formal-v2-grandpa0-sniper0-pyro0-salesman0',
+    contentVersion: 'gng-free-1.8.6-oregon-01-formal-v2-grandpa0-sniper0-pyro0-salesman0-level21',
     title: { en: 'Eastwood Forest · Level 21', zh: '东林地 · 第 21 关' },
     globalLevel: 21,
     requiresCompletedScenarioIds: ['campaign-mississippi-20'],
@@ -371,13 +371,13 @@ test('binds the full Cow Gulch battle to a distinct official level-one identity'
     requiresCompletedScenarioIds: ['campaign-dakota-04'],
   }, {
     scenarioId: 'campaign-dakota-06',
-    contentVersion: 'gng-free-1.8.6-dakota-06-formal-v1-grandpa0-sniper0-pyro0-salesman0-dynamite0',
+    contentVersion: 'gng-free-1.8.6-dakota-06-formal-v1-grandpa0-sniper0-pyro0-salesman0-level36-dynamite0',
     title: { en: 'Ice Rocks · Level 36', zh: '冰岩 · 第 36 关' },
     globalLevel: 36,
     requiresCompletedScenarioIds: ['campaign-dakota-05'],
   }, {
     scenarioId: 'campaign-dakota-07',
-    contentVersion: 'gng-free-1.8.6-dakota-07-formal-v1-grandpa0-sniper0-pyro0-salesman0',
+    contentVersion: 'gng-free-1.8.6-dakota-07-formal-v1-grandpa0-sniper0-pyro0-salesman0-level37',
     title: { en: 'Frost Station · Level 37', zh: '霜冻车站 · 第 37 关' },
     globalLevel: 37,
     requiresCompletedScenarioIds: ['campaign-dakota-06'],
@@ -423,6 +423,12 @@ test('binds the full Cow Gulch battle to a distinct official level-one identity'
     title: { en: 'Hoover Valley · Level 44', zh: '胡佛谷 · 第 44 关' },
     globalLevel: 44,
     requiresCompletedScenarioIds: ['campaign-nevada-03'],
+  }, {
+    scenarioId: 'campaign-nevada-05',
+    contentVersion: 'gng-free-1.8.6-nevada-05-formal-v1-grandpa0-sniper0-pyro0-salesman0-level45',
+    title: { en: 'Railroad Crossing · Level 45', zh: '铁路道口 · 第 45 关' },
+    globalLevel: 45,
+    requiresCompletedScenarioIds: ['campaign-nevada-04'],
   }]);
 });
 
